@@ -851,6 +851,7 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = [
   { id: "live-room", label: "Live Room", group: "core", hot: true },
   { id: "performance", label: "Performance", group: "core" },
   { id: "viewers", label: "Live Viewers", group: "core" },
+  { id: "account-intelligence", label: "TikTok Account Intelligence", group: "core", hot: true, badge: "NEW" },
 
   { id: "top-lists", label: "Top Lists", group: "overlays", hot: true },
   { id: "goals", label: "Goals", group: "overlays" },
