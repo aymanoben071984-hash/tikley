@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, isSameOrigin } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,10 @@ function safeString(value: unknown, max = 500): string | undefined {
 function safeNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 }
+function safeUrl(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : undefined; } catch { return undefined; }
+}
 function safeDate(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const date = new Date(value);
@@ -31,16 +35,16 @@ function normalize(raw: Record<string, unknown>, username: string, source: strin
     const item = entry && typeof entry === "object" ? entry as Record<string, unknown> : {};
     return {
       id: safeString(item.id, 100),
-      coverUrl: safeString(item.coverUrl ?? item.cover_url, 2048),
+      coverUrl: safeUrl(item.coverUrl ?? item.cover_url),
       title: safeString(item.title ?? item.desc, 300),
-      url: safeString(item.url ?? item.shareUrl, 2048),
+      url: safeUrl(item.url ?? item.shareUrl),
       type: safeString(item.type, 30),
     };
   });
   return {
     username: safeString(raw.username, 50) || username,
     displayName: safeString(raw.displayName ?? raw.nickname, 120),
-    avatarUrl: safeString(raw.avatarUrl ?? raw.avatar_url, 2048),
+    avatarUrl: safeUrl(raw.avatarUrl ?? raw.avatar_url),
     bio: safeString(raw.bio ?? raw.signature, 1000),
     tiktokId: typeof raw.tiktokId === "string" || typeof raw.tiktokId === "number" ? raw.tiktokId : null,
     followers: safeNumber(raw.followers ?? raw.followerCount),
@@ -73,6 +77,10 @@ export async function POST(request: Request) {
     const mode = body.mode === "connected" ? "connected" : "public";
     if (!/^[a-zA-Z0-9._]{2,24}$/.test(username)) {
       return NextResponse.json({ error: "Enter a valid TikTok username." }, { status: 400 });
+    }
+
+    if (mode === "connected") {
+      return NextResponse.json({ error: "Owner-authorized lookup is not enabled yet. Tikley must complete TikTok OAuth approval and receive the owner’s consent before this mode can return account data." }, { status: 501 });
     }
 
     const endpoint = process.env.TIKTOK_INTELLIGENCE_API_URL;
