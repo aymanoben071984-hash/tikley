@@ -31,6 +31,7 @@ const ROUTE_TO_SECTION: Record<string, string> = {
   live: "live-room",
   "live-room": "live-room",
   viewers: "viewers",
+  "account-intelligence": "account-intelligence",
   performance: "performance",
   download: "studio-setup",
   "studio-setup": "studio-setup",
