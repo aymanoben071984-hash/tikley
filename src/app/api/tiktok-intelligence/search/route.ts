@@ -67,8 +67,7 @@ function normalize(raw: Record<string, unknown>, username: string, source: strin
 export async function POST(request: Request) {
   const user = await getSessionUser(request);
   if (!user) return NextResponse.json({ error: "Please sign in to use Account Intelligence." }, { status: 401 });
-  const origin = request.headers.get("origin");
-  if (!origin || new URL(origin).host !== request.headers.get("host")) {
+  if (!isSameOrigin(request)) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
   try {
