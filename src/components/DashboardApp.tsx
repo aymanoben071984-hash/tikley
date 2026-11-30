@@ -92,6 +92,7 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import { LanguageSwitcher, useLocale } from "@/components/LocaleProvider";
+import AccountIntelligencePage from "@/components/AccountIntelligencePage";
 import { translateText } from "@/lib/i18n";
 
 interface DashboardPayload {
@@ -735,6 +736,8 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
         {/* MAIN CONTENT AREA */}
         <main className="min-w-0 flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-[1380px] space-y-5">
+            {activeSection === "account-intelligence" && <AccountIntelligencePage />}
+
             {activeSection === "overview" && (
               <>
                 {/* HERO WELCOME BANNER — Exact Reference Match */}
