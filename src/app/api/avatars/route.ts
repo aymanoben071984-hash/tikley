@@ -43,7 +43,6 @@ export async function POST(request: Request) {
         role: String(body.role || "vip"),
         glowColor: String(body.glowColor || "#ff7a18"),
         welcomeMessage: String(body.welcomeMessage || "VIP entered the LIVE!"),
-        isPinned: true,
       };
 
       if (existing) {
@@ -58,6 +57,7 @@ export async function POST(request: Request) {
       const [created] = await tx.insert(avatarPresets)
         .values({
           ...visualProfile,
+          isPinned: true,
           coinsTotal: Number(body.coinsTotal || 500),
           likesTotal: Number(body.likesTotal || 1200),
         })
