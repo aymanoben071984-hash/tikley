@@ -6,9 +6,9 @@ import { getSessionUser, isSameOrigin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-async function requireAdmin(request: Request) {
+async function requireAdmin(request: Request, mutation = false) {
   const user = await getSessionUser(request);
-  return user?.role === "admin" && isSameOrigin(request);
+  return user?.role === "admin" && (!mutation || isSameOrigin(request));
 }
 
 export async function GET(request: Request) {
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin(request))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await requireAdmin(request, true))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const body = await request.json() as { action?: string; id?: number };
     if (body.action === "start" && Number.isInteger(body.id)) {
