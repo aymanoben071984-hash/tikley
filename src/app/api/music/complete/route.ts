@@ -1,11 +1,13 @@
 import { and, asc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
+import { isSameOrigin } from "@/lib/auth";
 import { musicRequests } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   try {
     const body = await request.json() as { id?: number };
     if (!Number.isInteger(body.id)) return NextResponse.json({ error: "Invalid request id" }, { status: 400 });
