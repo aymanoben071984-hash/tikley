@@ -6,7 +6,7 @@ import { ensureSeeded } from "@/lib/seed";
 import { getSessionUser, isSameOrigin } from "@/lib/auth";
 import { evaluateGiftActions } from "@/lib/giftActionsServer";
 import { enqueueSongRequest } from "@/lib/musicRequests";
-import { desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -134,28 +134,33 @@ export async function POST(request: Request) {
       }).where(eq(streamerProfiles.id, profile.id));
 
       const shares = eventType === "share" ? 1 : 0;
-      if (coins > 0 || likes > 0 || shares > 0) {
-        // TikTok sends usernames without "@", while seeded/manual presets store "@handle".
-        // Match both forms case-insensitively so real scores update the correct profile.
+      // Likes are applied only by the AFTER INSERT trigger. Gift/share counters
+      // use the same transaction-scoped per-username advisory lock as that trigger,
+      // preventing concurrent event/API requests from creating parallel profiles.
+      if (coins > 0 || shares > 0) {
+        const normalizedUsername = username.toLowerCase().replace(/^@+/, "");
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${normalizedUsername}, 0))`);
+
         const [preset] = await tx.select({ id: avatarPresets.id })
           .from(avatarPresets)
-          .where(sql`lower(ltrim(${avatarPresets.tiktokUsername}, '@')) = ${username.toLowerCase()}`)
+          .where(sql`lower(regexp_replace(btrim(${avatarPresets.tiktokUsername}), '^@+', '')) = ${normalizedUsername}`)
+          .orderBy(desc(avatarPresets.isPinned), asc(avatarPresets.createdAt), asc(avatarPresets.id))
           .for("update")
           .limit(1);
         if (preset) {
           await tx.update(avatarPresets).set({
             displayName,
-            ...(rawAvatarUrl ? { avatarUrl: rawAvatarUrl } : {}),
+            ...(rawAvatarUrl && rawAvatarUrl !== "/avatars/a1.png" ? { avatarUrl: rawAvatarUrl } : {}),
             coinsTotal: sql`${avatarPresets.coinsTotal} + ${coins}`,
             weeklyCoins: sql`${avatarPresets.weeklyCoins} + ${coins}`,
             allTimeCoins: sql`${avatarPresets.allTimeCoins} + ${coins}`,
             sharesTotal: sql`${avatarPresets.sharesTotal} + ${shares}`,
           }).where(eq(avatarPresets.id, preset.id));
         } else {
-          // New real viewers need a profile row; otherwise TopBoard only sees demo seed profiles.
+          // New real viewers need one profile row; likes are handled by the like trigger.
           await tx.insert(avatarPresets).values({
             displayName,
-            tiktokUsername: `@${username}`,
+            tiktokUsername: `@${normalizedUsername}`,
             avatarUrl,
             frameSlug: avatarFrame,
             coinsTotal: coins,
