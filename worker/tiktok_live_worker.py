@@ -239,16 +239,22 @@ def avatar_url_for(user):
 def event_fields(event):
     user = getattr(event, "user", None)
     if user is None:
+        log.warning("Skipping TikTok event: provider event has no user object")
         return None
 
     username = getattr(user, "unique_id", None)
     nickname = getattr(user, "nickname", None)
     avatar_url = avatar_url_for(user)
     if not isinstance(username, str) or not username.strip():
+        log.warning("Skipping TikTok event: provider user has no unique_id")
         return None
-    if not isinstance(nickname, str) or not nickname.strip() or not avatar_url:
-        log.warning("Skipping event with incomplete TikTok user identity/avatar")
-        return None
+
+    # TikTok can omit nickname/avatar fields on otherwise valid events.
+    # The stable unique_id is sufficient to attribute and count a like.
+    username = username.strip().lstrip("@")
+    display_name = nickname.strip() if isinstance(nickname, str) and nickname.strip() else username
+    if not avatar_url:
+        log.debug("TikTok user @%s has no avatar URL in this event", username)
 
     provider_id = getattr(event, "msg_id", None) or getattr(event, "event_id", None)
     source_id = str(provider_id) if provider_id is not None else uuid.uuid4().hex
@@ -256,8 +262,8 @@ def event_fields(event):
         source_id = hashlib.sha256(source_id.encode("utf-8")).hexdigest()
 
     return {
-        "username": username.strip().lstrip("@"),
-        "displayName": nickname.strip(),
+        "username": username,
+        "displayName": display_name,
         "avatarUrl": avatar_url,
         "sourceEventId": source_id,
     }
@@ -292,14 +298,31 @@ async def on_disconnect(event):
 
 @client.on(LikeEvent)
 async def on_like(event):
+    raw_count = getattr(event, "count", 0)
+    try:
+        likes = max(0, int(raw_count or 0))
+    except (TypeError, ValueError):
+        likes = 0
+
     fields = event_fields(event)
-    if fields:
-        await queue_event({
-            **fields,
-            "eventType": "like",
-            "likes": max(0, int(getattr(event, "count", 0) or 0)),
-            "message": "sent likes",
-        })
+    username = fields["username"] if fields else "unknown"
+    log.info(
+        "Received TikTok LikeEvent @%s count=%s total=%s",
+        username, likes, getattr(event, "total", "n/a"),
+    )
+    if not fields:
+        log.warning("LikeEvent not forwarded: TikTok did not provide a usable unique_id")
+        return
+    if likes <= 0:
+        log.warning("LikeEvent not forwarded for @%s: event.count was %r", username, raw_count)
+        return
+
+    await queue_event({
+        **fields,
+        "eventType": "like",
+        "likes": likes,
+        "message": "sent likes",
+    })
 
 
 @client.on(CommentEvent)
