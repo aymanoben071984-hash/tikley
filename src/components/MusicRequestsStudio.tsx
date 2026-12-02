@@ -116,7 +116,7 @@ export function MusicRequestsStudio() {
 
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-3"><h3 className="font-black">Request queue</h3><button type="button" disabled={busy || pending.length === 0} onClick={() => void action("clear")} className="rounded-lg border border-border px-3 py-2 text-xs font-bold text-muted-foreground disabled:opacity-40">Clear waiting list</button></div>
-        {pending.length === 0 ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No song requests yet. Ask viewers to type <strong>/song name</strong> in chat.</p> : (
+        {pending.length === 0 ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No song requests yet. Ask viewers to type <strong>/song name</strong> in chat. The first accepted request starts automatically.</p> : (
           <div className="space-y-2">{pending.map((item, index) => (
             <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-secondary/20 p-3">
               <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-cyan/10 text-sm font-black text-brand-cyan">{index + 1}</div>
