@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, Music2, Play, SkipForward, Trash2, Youtube } from "lucide-react";
+import { Check, Copy, ExternalLink, Music2, Play, SkipForward, Trash2, Video } from "lucide-react";
 
 type MusicRequest = {
   id: number;
@@ -121,7 +121,7 @@ export function MusicRequestsStudio() {
             <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-secondary/20 p-3">
               <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-cyan/10 text-sm font-black text-brand-cyan">{index + 1}</div>
               <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">{item.videoTitle}</div><div className="mt-0.5 truncate text-xs text-muted-foreground">{item.requesterDisplayName} · @{item.requesterUsername} · {item.channelTitle}</div></div>
-              <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`} target="_blank" rel="noreferrer" className="rounded-lg border border-border p-2 text-muted-foreground hover:text-foreground" aria-label="Open YouTube"><Youtube className="h-4 w-4" /></a>
+              <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`} target="_blank" rel="noreferrer" className="rounded-lg border border-border p-2 text-muted-foreground hover:text-foreground" aria-label="Open YouTube"><Video className="h-4 w-4" /></a>
               <button type="button" disabled={busy || Boolean(current)} onClick={() => void action("start", item.id)} className="inline-flex items-center gap-1 rounded-lg bg-brand-cyan px-3 py-2 text-xs font-black text-slate-950 disabled:opacity-40"><Play className="h-3.5 w-3.5" /> Play</button>
               <button type="button" disabled={busy} onClick={() => void action("delete", item.id)} className="rounded-lg border border-border p-2 text-muted-foreground hover:text-rose-400" aria-label="Remove request"><Trash2 className="h-4 w-4" /></button>
             </div>
