@@ -71,7 +71,9 @@ export function MusicRequestsStudio() {
   }
 
   const current = data?.requests.find((item) => item.status === "playing");
-  const pending = data?.requests.filter((item) => item.status === "pending") ?? [];
+  // The API returns newest records first; show pending songs in actual FIFO order.
+  const pending = (data?.requests.filter((item) => item.status === "pending") ?? [])
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id - b.id);
   const history = data?.requests.filter((item) => item.status === "played" || item.status === "skipped") ?? [];
 
   return (

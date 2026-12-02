@@ -22,36 +22,62 @@ export function MusicOverlayPlayer() {
   const [live, setLive] = useState(false);
   const [apiReady, setApiReady] = useState(false);
   const player = useRef<PlayerLike | null>(null);
+  // A negative ID means the video ended and completion is being persisted.
+  // Keep it until the server advances the queue so polling cannot replay it.
   const currentId = useRef<number | null>(null);
 
   useEffect(() => {
-    if (window.YT?.Player) { setApiReady(true); return; }
+    if (window.YT?.Player) {
+      setApiReady(true);
+      return;
+    }
+
+    const previous = window.onYouTubeIframeAPIReady;
+    let readyHandled = false;
+    const handleReady = () => {
+      if (readyHandled) return;
+      readyHandled = true;
+      previous?.();
+      setApiReady(true);
+    };
+
+    // Install the callback before inserting/observing the script to avoid
+    // missing the API-ready event when the script loads immediately.
+    window.onYouTubeIframeAPIReady = handleReady;
     const existing = document.querySelector<HTMLScriptElement>('script[src="https://www.youtube.com/iframe_api"]');
     if (!existing) {
       const script = document.createElement("script");
       script.src = "https://www.youtube.com/iframe_api";
       script.async = true;
       document.head.appendChild(script);
+    } else if (window.YT?.Player) {
+      handleReady();
     }
-    const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      previous?.();
-      setApiReady(true);
+
+    return () => {
+      if (window.onYouTubeIframeAPIReady === handleReady) {
+        window.onYouTubeIframeAPIReady = previous;
+      }
     };
-    return () => { window.onYouTubeIframeAPIReady = previous; };
   }, []);
 
   useEffect(() => {
     let active = true;
+    let inFlight = false;
     const poll = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const response = await fetch("/api/music/now-playing", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not read current song");
         const json = await response.json();
         if (!active) return;
         setLive(Boolean(json.live));
         setSong(json.current ?? null);
       } catch {
         if (active) { setLive(false); setSong(null); }
+      } finally {
+        inFlight = false;
       }
     };
     void poll();
@@ -68,7 +94,7 @@ export function MusicOverlayPlayer() {
       currentId.current = null;
       return;
     }
-    if (!apiReady || currentId.current === song.id || !window.YT?.Player) return;
+    if (!apiReady || Math.abs(currentId.current ?? 0) === song.id || !window.YT?.Player) return;
     currentId.current = song.id;
     if (player.current) {
       player.current.loadVideoById(song.videoId);
@@ -83,14 +109,18 @@ export function MusicOverlayPlayer() {
       events: {
         onReady: (event: { target: PlayerLike }) => event.target.playVideo(),
         onStateChange: (event: { data: number }) => {
-          if (event.data === window.YT?.PlayerState.ENDED && currentId.current !== null) {
-            void fetch("/api/music/complete", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ id: currentId.current }),
-            });
-            currentId.current = null;
-          }
+          const activeId = currentId.current;
+          if (event.data !== window.YT?.PlayerState.ENDED || activeId === null || activeId < 0) return;
+
+          // Mark this song as handled synchronously before the next poll.
+          currentId.current = -activeId;
+          void fetch("/api/music/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: activeId }),
+          }).catch((error) => {
+            console.error("Could not complete music request:", error);
+          });
         },
       },
     }) as PlayerLike;
