@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const displayName = String(body.displayName || "New VIP").slice(0, 120);
     const rawHandle = String(body.tiktokUsername || "@vip_viewer").trim();
     const normalizedUsername = normalizeUsername(rawHandle);
-    if (!normalizedUsername || normalizedUsername.length > 80) {
+    if (!normalizedUsername || normalizedUsername.length > 79) {
       return NextResponse.json({ error: "Valid TikTok username is required" }, { status: 400 });
     }
     const tiktokUsername = `@${rawHandle.replace(/^@+/, "")}`;
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
           .set(visualProfile)
           .where(eq(avatarPresets.id, existing.id))
           .returning();
-        return updated;
+        return { preset: updated, reusedExisting: true };
       }
 
       const [created] = await tx.insert(avatarPresets)
@@ -62,10 +62,10 @@ export async function POST(request: Request) {
           likesTotal: Number(body.likesTotal || 1200),
         })
         .returning();
-      return created;
+      return { preset: created, reusedExisting: false };
     });
 
-    return NextResponse.json({ preset, reusedExisting: true });
+    return NextResponse.json(preset);
   } catch (error) {
     console.error("POST /api/avatars failed:", error);
     return NextResponse.json({ error: "Failed to create avatar preset" }, { status: 500 });
@@ -97,7 +97,7 @@ export async function PATCH(request: Request) {
       ? normalizeUsername(body.tiktokUsername)
       : "";
     if (typeof body.tiktokUsername === "string") {
-      if (!requestedUsername || requestedUsername.length > 80) {
+      if (!requestedUsername || requestedUsername.length > 79) {
         return NextResponse.json({ error: "Valid TikTok username is required" }, { status: 400 });
       }
       patch.tiktokUsername = `@${body.tiktokUsername.trim().replace(/^@+/, "")}`;
