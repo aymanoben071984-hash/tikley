@@ -107,7 +107,7 @@ export function MusicOverlayPlayer() {
         <div className="flex flex-col items-center gap-3 text-center text-slate-400">
           <Music2 className="h-12 w-12 text-cyan-400" />
           <div className="text-lg font-bold text-white">{live ? "Waiting for the next song" : "Music player is waiting for TikTok LIVE"}</div>
-          <div className="text-sm">Song requests appear here when a moderator starts playback</div>
+          <div className="text-sm">The first accepted request starts automatically; later songs follow the queue</div>
         </div>
       )}
     </main>
