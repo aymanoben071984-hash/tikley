@@ -86,7 +86,7 @@ export function PictureQuizStage({ state, interactive = false, onUpdateState }: 
         <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-white/15 bg-slate-900">
           {!imageFailed ? (
             <img
-              src={question.image}
+              src={`/api/picture-quiz/image?id=${encodeURIComponent(question.id)}`}
               alt="صورة السؤال"
               loading="eager"
               fetchPriority="high"
