@@ -5,6 +5,7 @@ import { GIFT_CATALOG } from "@/lib/catalog";
 import { ensureSeeded } from "@/lib/seed";
 import { getSessionUser, isSameOrigin } from "@/lib/auth";
 import { evaluateGiftActions } from "@/lib/giftActionsServer";
+import { enqueueSongRequest } from "@/lib/musicRequests";
 import { desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
@@ -194,6 +195,15 @@ export async function POST(request: Request) {
       await evaluateGiftActions({ eventType, giftId, giftName, coins, likes, displayName, avatarUrl });
     } catch (err) {
       console.error("Gift action evaluation failed after event commit:", err);
+    }
+
+    if (eventType === "chat" && message.trim().startsWith("/")) {
+      try {
+        await enqueueSongRequest({ sourceEventId, username, displayName, message });
+      } catch (error) {
+        // Song request failures must never roll back a valid TikTok chat event.
+        console.error("Song request could not be queued:", error);
+      }
     }
 
     return NextResponse.json({ event: result.event });

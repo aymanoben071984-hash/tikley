@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { db } from "@/db";
-import { streamerProfiles } from "@/db/schema";
+import { musicRequests, streamerProfiles } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
 import { resetBoardsOnLive } from "@/lib/topBoardsServer";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { POST as handleEventsPost } from "@/app/api/events/route";
 
@@ -36,6 +36,15 @@ export async function POST(request: Request) {
       const [profile] = await db.select().from(streamerProfiles).limit(1);
       if (!profile) return NextResponse.json({ error: "Streamer profile is missing" }, { status: 503 });
       if (profile.connectionStatus !== "live" || profile.liveSessionId !== sessionId) {
+        // Do not carry a pending/playing song into the next broadcast session.
+        try {
+          await db.update(musicRequests).set({ status: "skipped", updatedAt: new Date() })
+            .where(inArray(musicRequests.status, ["pending", "playing"]));
+        } catch (error) {
+          // Keep LIVE session startup healthy if the optional music migration
+          // has not been applied yet.
+          console.error("Could not reset the previous music queue:", error);
+        }
         await resetBoardsOnLive();
         await db.update(streamerProfiles).set({
           connectionStatus: "live",

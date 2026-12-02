@@ -203,6 +203,23 @@ export const overlayHeartbeats = pgTable("overlay_heartbeats", {
   lastSeenAt: timestamp("last_seen_at").defaultNow().notNull(),
 });
 
+export const musicRequests = pgTable("music_requests", {
+  id: serial("id").primaryKey(),
+  sourceEventId: varchar("source_event_id", { length: 128 }).notNull().unique(),
+  requesterUsername: varchar("requester_username", { length: 80 }).notNull(),
+  requesterDisplayName: varchar("requester_display_name", { length: 120 }).notNull(),
+  requestText: varchar("request_text", { length: 160 }).notNull(),
+  videoId: varchar("video_id", { length: 24 }).notNull(),
+  videoTitle: varchar("video_title", { length: 240 }).notNull(),
+  channelTitle: varchar("channel_title", { length: 160 }).notNull().default(""),
+  status: varchar("status", { length: 16 }).notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  statusCreatedIdx: index("music_requests_status_created_idx").on(table.status, table.createdAt),
+  requesterCreatedIdx: index("music_requests_requester_created_idx").on(table.requesterUsername, table.createdAt),
+}));
+
 export type StreamerProfile = typeof streamerProfiles.$inferSelect;
 export type WidgetConfig = typeof widgetConfigs.$inferSelect;
 export type AvatarPreset = typeof avatarPresets.$inferSelect;

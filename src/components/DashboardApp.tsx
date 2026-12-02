@@ -27,6 +27,7 @@ import { TikTokCoin } from "@/components/TikTokCoin";
 import { TopListsStudio } from "@/components/TopListsStudio";
 import { EventTickersStudio } from "@/components/EventTickersStudio";
 import { GiftVideosStudio } from "@/components/GiftVideosStudio";
+import { MusicRequestsStudio } from "@/components/MusicRequestsStudio";
 import { BackgroundsStudio } from "@/components/BackgroundsStudio";
 import { ScreenEffectsStudio } from "@/components/ScreenEffectsStudio";
 import { FlagHeartsStudio } from "@/components/FlagHeartsStudio";
@@ -70,6 +71,7 @@ import {
   Lightbulb,
   Lock,
   MessageSquare,
+  Music2,
   MonitorSmartphone,
   Moon,
   Palette,
@@ -171,6 +173,8 @@ function getNavIcon(id: string) {
       return Gift;
     case "gift-videos":
       return Film;
+    case "music-player":
+      return Music2;
     case "follow-join":
       return Bell;
     case "event-feed":
@@ -1433,6 +1437,8 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
 
             {activeSection === "gift-videos" && <GiftVideosStudio onCopyUrl={handleCopyUrl} onToast={showToast} />}
 
+            {activeSection === "music-player" && <MusicRequestsStudio />}
+
             {activeSection === "backgrounds" && <BackgroundsStudio onToast={showToast} />}
 
             {activeSection === "quran" && <QuranStudio onCopyUrl={handleCopyUrl} onToast={showToast} />}
@@ -1486,6 +1492,7 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
 
             {activeSection !== "overview" &&
               activeSection !== "gift-videos" &&
+              activeSection !== "music-player" &&
               activeSection !== "backgrounds" &&
               activeSection !== "effects" &&
               activeSection !== "flag-hearts" &&
