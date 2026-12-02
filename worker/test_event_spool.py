@@ -154,5 +154,41 @@ class DurableReplayAfterLostResponseTest(unittest.TestCase):
             self.assertIsNotNone(worker.next_pending())
 
 
+class LikeEventIdentityFallbackTest(unittest.TestCase):
+    def test_like_identity_does_not_require_nickname_or_avatar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = load_worker(Path(tmp) / "spool.sqlite3", "tikley_worker_like_identity")
+            event = types.SimpleNamespace(
+                user=types.SimpleNamespace(unique_id="@viewer_without_profile_fields"),
+                msg_id="like-event-001",
+            )
+
+            fields = worker.event_fields(event)
+
+            self.assertIsNotNone(fields)
+            self.assertEqual(fields["username"], "viewer_without_profile_fields")
+            self.assertEqual(fields["displayName"], "viewer_without_profile_fields")
+            self.assertEqual(fields["avatarUrl"], "")
+            self.assertEqual(fields["sourceEventId"], "like-event-001")
+
+    def test_real_nickname_and_avatar_are_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = load_worker(Path(tmp) / "spool.sqlite3", "tikley_worker_like_identity_full")
+            image = types.SimpleNamespace(url_list=["https://example.test/avatar.jpg"])
+            event = types.SimpleNamespace(
+                user=types.SimpleNamespace(
+                    unique_id="viewer",
+                    nickname="Viewer Name",
+                    avatar_thumb=image,
+                ),
+                msg_id="like-event-002",
+            )
+
+            fields = worker.event_fields(event)
+
+            self.assertEqual(fields["displayName"], "Viewer Name")
+            self.assertEqual(fields["avatarUrl"], "https://example.test/avatar.jpg")
+
+
 if __name__ == "__main__":
     unittest.main()
