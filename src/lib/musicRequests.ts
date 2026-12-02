@@ -16,21 +16,31 @@ type YouTubeSearchResponse = {
   }>;
 };
 
-export async function enqueueSongRequest(input: SongRequestInput): Promise<void> {
-  // Preserve the original script: YouTube search accepts Arabic, French,
-  // English, and mixed-language queries. Normalize equivalent Unicode input
-  // without transliterating or translating the viewer's text.
-  const normalizedMessage = input.message
+function parseSongQuery(message: string): string | null {
+  const normalized = message
     .normalize("NFC")
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/gu, "")
     .replace(/\s+/gu, " ")
     .trim();
-  const match = normalizedMessage.match(/^\/\s*(.{2,120})$/u);
-  if (!match) return;
 
-  // "Artist - Song title" and a song title by itself are both valid queries.
-  const requestText = match[1].normalize("NFC").trim();
+  // Preferred explicit command: /song <title> (also accepts /music <title>).
+  const command = normalized.match(/^\/(?:song|music)\s+(.{2,120})$/iu);
+  if (command?.[1]) return command[1].normalize("NFC").trim();
+
+  // Backward-compatible command already used by viewers: /<artist or title>.
+  const legacy = normalized.match(/^\/\s*(.{2,120})$/u);
+  if (legacy?.[1]) {
+    const query = legacy[1].normalize("NFC").trim();
+    if (query && !/^(?:song|music)$/iu.test(query)) return query;
+  }
+
+  return null;
+}
+
+export async function enqueueSongRequest(input: SongRequestInput): Promise<void> {
+  const requestText = parseSongQuery(input.message);
   if (!requestText) return;
+
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) throw new Error("YOUTUBE_API_KEY is not configured");
 
@@ -44,16 +54,20 @@ export async function enqueueSongRequest(input: SongRequestInput): Promise<void>
       inArray(musicRequests.status, ["pending", "playing"]),
     ))
     .limit(1);
-  if (recent.length) return;
+  if (recent.length) {
+    console.info("[music] request ignored by viewer cooldown", { username: input.username });
+    return;
+  }
 
-  // No language filter: let YouTube match the supplied language and script.
+  // Search multiple embeddable results. Some queries return an unusable first
+  // item even though later results are playable in the OBS YouTube iframe.
   const params = new URLSearchParams({
     part: "snippet",
     q: requestText,
     type: "video",
     videoEmbeddable: "true",
     safeSearch: "moderate",
-    maxResults: "1",
+    maxResults: "5",
     key: apiKey,
   });
   const response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`, {
@@ -65,9 +79,18 @@ export async function enqueueSongRequest(input: SongRequestInput): Promise<void>
     throw new Error(`YouTube search failed (${response.status}): ${detail.slice(0, 180)}`);
   }
   const result = await response.json() as YouTubeSearchResponse;
-  const item = result.items?.[0];
+  const item = result.items?.find((candidate) =>
+    typeof candidate.id?.videoId === "string" && Boolean(candidate.id.videoId),
+  );
   const videoId = item?.id?.videoId;
-  if (!videoId) return;
+  if (!videoId) {
+    console.warn("[music] YouTube returned no embeddable video for request", {
+      username: input.username,
+      query: requestText,
+      resultCount: result.items?.length ?? 0,
+    });
+    return;
+  }
 
   await withAdvisoryLock(740_106, async () => {
     // Recheck the viewer cooldown under the same lock used to assign the first
@@ -80,11 +103,14 @@ export async function enqueueSongRequest(input: SongRequestInput): Promise<void>
         inArray(musicRequests.status, ["pending", "playing"]),
       ))
       .limit(1);
-    if (recentRequest) return;
+    if (recentRequest) {
+      console.info("[music] concurrent request ignored by viewer cooldown", { username: input.username });
+      return;
+    }
 
     const [activeSong] = await db.select({ id: musicRequests.id })
       .from(musicRequests).where(eq(musicRequests.status, "playing")).limit(1);
-    await db.insert(musicRequests).values({
+    const [inserted] = await db.insert(musicRequests).values({
       sourceEventId: input.sourceEventId,
       requesterUsername: input.username.toLowerCase().slice(0, 80),
       requesterDisplayName: input.displayName.slice(0, 120),
@@ -93,6 +119,17 @@ export async function enqueueSongRequest(input: SongRequestInput): Promise<void>
       videoTitle: (item.snippet?.title || requestText).slice(0, 240),
       channelTitle: (item.snippet?.channelTitle || "").slice(0, 160),
       status: activeSong ? "pending" : "playing",
-    }).onConflictDoNothing({ target: musicRequests.sourceEventId });
+    }).onConflictDoNothing({ target: musicRequests.sourceEventId }).returning({ id: musicRequests.id });
+
+    if (inserted) {
+      console.info("[music] song request queued", {
+        requestId: inserted.id,
+        username: input.username,
+        videoId,
+        status: activeSong ? "pending" : "playing",
+      });
+    } else {
+      console.warn("[music] duplicate song request event ignored", { sourceEventId: input.sourceEventId });
+    }
   });
 }
