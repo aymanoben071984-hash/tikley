@@ -1,0 +1,72 @@
+import { and, eq, gte, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { musicRequests } from "@/db/schema";
+
+type SongRequestInput = {
+  sourceEventId: string;
+  username: string;
+  displayName: string;
+  message: string;
+};
+
+type YouTubeSearchResponse = {
+  items?: Array<{
+    id?: { videoId?: string };
+    snippet?: { title?: string; channelTitle?: string };
+  }>;
+};
+
+export async function enqueueSongRequest(input: SongRequestInput): Promise<void> {
+  const match = input.message.trim().match(/^\/\s*(.{2,120})$/u);
+  if (!match) return;
+
+  const requestText = match[1].trim();
+  if (!requestText) return;
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey) throw new Error("YOUTUBE_API_KEY is not configured");
+
+  // One request per viewer every 30 seconds; duplicate TikTok event IDs are
+  // independently protected by the unique source_event_id constraint.
+  const recent = await db.select({ id: musicRequests.id })
+    .from(musicRequests)
+    .where(and(
+      eq(musicRequests.requesterUsername, input.username.toLowerCase()),
+      gte(musicRequests.createdAt, new Date(Date.now() - 30_000)),
+      inArray(musicRequests.status, ["pending", "playing"]),
+    ))
+    .limit(1);
+  if (recent.length) return;
+
+  const params = new URLSearchParams({
+    part: "snippet",
+    q: requestText,
+    type: "video",
+    videoEmbeddable: "true",
+    safeSearch: "moderate",
+    maxResults: "1",
+    key: apiKey,
+  });
+  const response = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`YouTube search failed (${response.status}): ${detail.slice(0, 180)}`);
+  }
+  const result = await response.json() as YouTubeSearchResponse;
+  const item = result.items?.[0];
+  const videoId = item?.id?.videoId;
+  if (!videoId) return;
+
+  await db.insert(musicRequests).values({
+    sourceEventId: input.sourceEventId,
+    requesterUsername: input.username.toLowerCase().slice(0, 80),
+    requesterDisplayName: input.displayName.slice(0, 120),
+    requestText: requestText.slice(0, 160),
+    videoId,
+    videoTitle: (item.snippet?.title || requestText).slice(0, 240),
+    channelTitle: (item.snippet?.channelTitle || "").slice(0, 160),
+    status: "pending",
+  }).onConflictDoNothing({ target: musicRequests.sourceEventId });
+}
