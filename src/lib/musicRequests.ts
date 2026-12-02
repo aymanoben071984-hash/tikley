@@ -17,10 +17,19 @@ type YouTubeSearchResponse = {
 };
 
 export async function enqueueSongRequest(input: SongRequestInput): Promise<void> {
-  const match = input.message.trim().match(/^\/\s*(.{2,120})$/u);
+  // Preserve the original script: YouTube search accepts Arabic, French,
+  // English, and mixed-language queries. Normalize equivalent Unicode input
+  // without transliterating or translating the viewer's text.
+  const normalizedMessage = input.message
+    .normalize("NFC")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/gu, "")
+    .replace(/\s+/gu, " ")
+    .trim();
+  const match = normalizedMessage.match(/^\/\s*(.{2,120})$/u);
   if (!match) return;
 
-  const requestText = match[1].trim();
+  // "Artist - Song title" and a song title by itself are both valid queries.
+  const requestText = match[1].normalize("NFC").trim();
   if (!requestText) return;
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) throw new Error("YOUTUBE_API_KEY is not configured");
@@ -37,6 +46,7 @@ export async function enqueueSongRequest(input: SongRequestInput): Promise<void>
     .limit(1);
   if (recent.length) return;
 
+  // No language filter: let YouTube match the supplied language and script.
   const params = new URLSearchParams({
     part: "snippet",
     q: requestText,
