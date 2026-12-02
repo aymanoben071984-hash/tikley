@@ -37,8 +37,14 @@ export async function POST(request: Request) {
       if (!profile) return NextResponse.json({ error: "Streamer profile is missing" }, { status: 503 });
       if (profile.connectionStatus !== "live" || profile.liveSessionId !== sessionId) {
         // Do not carry a pending/playing song into the next broadcast session.
-        await db.update(musicRequests).set({ status: "skipped", updatedAt: new Date() })
-          .where(inArray(musicRequests.status, ["pending", "playing"]));
+        try {
+          await db.update(musicRequests).set({ status: "skipped", updatedAt: new Date() })
+            .where(inArray(musicRequests.status, ["pending", "playing"]));
+        } catch (error) {
+          // Keep LIVE session startup healthy if the optional music migration
+          // has not been applied yet.
+          console.error("Could not reset the previous music queue:", error);
+        }
         await resetBoardsOnLive();
         await db.update(streamerProfiles).set({
           connectionStatus: "live",
