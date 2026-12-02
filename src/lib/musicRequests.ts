@@ -1,5 +1,5 @@
 import { and, eq, gte, inArray } from "drizzle-orm";
-import { db } from "@/db";
+import { db, withAdvisoryLock } from "@/db";
 import { musicRequests } from "@/db/schema";
 
 type SongRequestInput = {
@@ -59,14 +59,30 @@ export async function enqueueSongRequest(input: SongRequestInput): Promise<void>
   const videoId = item?.id?.videoId;
   if (!videoId) return;
 
-  await db.insert(musicRequests).values({
-    sourceEventId: input.sourceEventId,
-    requesterUsername: input.username.toLowerCase().slice(0, 80),
-    requesterDisplayName: input.displayName.slice(0, 120),
-    requestText: requestText.slice(0, 160),
-    videoId,
-    videoTitle: (item.snippet?.title || requestText).slice(0, 240),
-    channelTitle: (item.snippet?.channelTitle || "").slice(0, 160),
-    status: "pending",
-  }).onConflictDoNothing({ target: musicRequests.sourceEventId });
+  await withAdvisoryLock(740_106, async () => {
+    // Recheck the viewer cooldown under the same lock used to assign the first
+    // active song, so simultaneous chat events cannot start two players.
+    const [recentRequest] = await db.select({ id: musicRequests.id })
+      .from(musicRequests)
+      .where(and(
+        eq(musicRequests.requesterUsername, input.username.toLowerCase()),
+        gte(musicRequests.createdAt, new Date(Date.now() - 30_000)),
+        inArray(musicRequests.status, ["pending", "playing"]),
+      ))
+      .limit(1);
+    if (recentRequest) return;
+
+    const [activeSong] = await db.select({ id: musicRequests.id })
+      .from(musicRequests).where(eq(musicRequests.status, "playing")).limit(1);
+    await db.insert(musicRequests).values({
+      sourceEventId: input.sourceEventId,
+      requesterUsername: input.username.toLowerCase().slice(0, 80),
+      requesterDisplayName: input.displayName.slice(0, 120),
+      requestText: requestText.slice(0, 160),
+      videoId,
+      videoTitle: (item.snippet?.title || requestText).slice(0, 240),
+      channelTitle: (item.snippet?.channelTitle || "").slice(0, 160),
+      status: activeSong ? "pending" : "playing",
+    }).onConflictDoNothing({ target: musicRequests.sourceEventId });
+  });
 }
