@@ -60,7 +60,15 @@ export function MusicOverlayPlayer() {
   }, []);
 
   useEffect(() => {
-    if (!apiReady || !song || currentId.current === song.id || !window.YT?.Player) return;
+    if (!song) {
+      if (player.current) {
+        player.current.destroy();
+        player.current = null;
+      }
+      currentId.current = null;
+      return;
+    }
+    if (!apiReady || currentId.current === song.id || !window.YT?.Player) return;
     currentId.current = song.id;
     if (player.current) {
       player.current.loadVideoById(song.videoId);
