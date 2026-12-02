@@ -29,6 +29,13 @@ const QUESTION_BANK: PictureQuestion[] = [
   { id: "culture-music", category: "ثقافة عامة", prompt: "ما الآلة الموسيقية الظاهرة في الصورة؟", answer: "البيانو", options: ["الكمان", "العود", "البيانو", "التشيلو"], correctIndex: 2, image: "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=1200&auto=format&fit=crop&q=85", fact: "يصدر البيانو الصوت عند ضغط مفاتيحه التي تحرّك مطارقاً تضرب الأوتار." },
 ];
 
+const QUESTION_ART: Record<string, string> = {
+  "country-egypt": "🏜️", "country-france": "🗼", "country-japan": "🗻",
+  "food-couscous": "🥘", "food-pizza": "🍕", "food-sushi": "🍣",
+  "religion-quran": "📖", "religion-kaaba": "🕋", "religion-month": "🌙",
+  "culture-space": "🪐", "culture-books": "📚", "culture-music": "🎹",
+};
+
 const CATEGORIES = ["البلدان", "الأكلات", "أسئلة دينية", "ثقافة عامة", "مختلط"];
 const DEFAULTS = { category: "مختلط", duration: 20, revealEvery: 4, questionCount: 12, currentQuestionIndex: 0, startedAt: 0, revealed: false, answerIndex: -1 };
 
@@ -52,11 +59,13 @@ export function PictureQuizStage({ state, interactive = false, onUpdateState }: 
   const startedAt = Number(state.startedAt || 0);
   const [now, setNow] = useState(Date.now());
   const [selected, setSelected] = useState<number | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 200);
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => setSelected(null), [index, startedAt]);
+  useEffect(() => setImageFailed(false), [question.id]);
   const elapsed = startedAt ? Math.max(0, (now - startedAt) / 1000) : 0;
   const timeLeft = startedAt ? Math.max(0, duration - elapsed) : duration;
   const revealLevel = startedAt ? Math.min(4, Math.floor(elapsed / revealEvery)) : 0;
@@ -75,7 +84,27 @@ export function PictureQuizStage({ state, interactive = false, onUpdateState }: 
       <div className="p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2"><h3 className="text-base font-black sm:text-lg">{question.prompt}</h3><span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-cyan-100">تظهر الصورة تدريجياً</span></div>
         <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-white/15 bg-slate-900">
-          <img src={question.image} alt="صورة السؤال" className="h-full w-full object-cover transition-all duration-700" style={{ filter: `blur(${blur}px) brightness(${finished ? 1 : 0.78}) saturate(${finished ? 1 : 0.7})`, transform: `scale(${1.08 - revealLevel * 0.015})` }} />
+          {!imageFailed ? (
+            <img
+              src={question.image}
+              alt="صورة السؤال"
+              loading="eager"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              onError={() => setImageFailed(true)}
+              className="h-full w-full object-cover transition-all duration-700"
+              style={{ filter: `blur(${blur}px) brightness(${finished ? 1 : 0.78}) saturate(${finished ? 1 : 0.7})`, transform: `scale(${1.08 - revealLevel * 0.015})` }}
+            />
+          ) : (
+            <div
+              role="img"
+              aria-label="رسم توضيحي بديل للسؤال"
+              className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_50%_35%,rgba(34,211,238,.25),transparent_42%),linear-gradient(135deg,#111c3b,#172554_55%,#312e81)]"
+            >
+              <span className="text-7xl drop-shadow-[0_12px_24px_rgba(0,0,0,.45)] sm:text-8xl">{QUESTION_ART[question.id] || "🖼️"}</span>
+              <span className="rounded-full border border-white/20 bg-black/25 px-4 py-1.5 text-xs font-bold text-white/80">تحدّي الصور · {question.category}</span>
+            </div>
+          )}
           {!finished && <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10"/>}
           <div className="absolute bottom-3 right-3 flex gap-1.5">{[0,1,2,3].map((n)=><span key={n} className={`h-1.5 w-8 rounded-full ${n < revealLevel ? "bg-cyan-300" : "bg-white/35"}`}/>)}</div>
           {finished && <div className="absolute left-3 top-3 rounded-lg bg-emerald-400 px-3 py-1 text-xs font-black text-slate-950">الإجابة: {question.answer}</div>}
