@@ -86,9 +86,7 @@ export async function POST(request: Request) {
     const apiKey = process.env.TIKTOK_INTELLIGENCE_API_KEY;
     if (!endpoint || !apiKey) {
       return NextResponse.json({
-        error: mode === "connected"
-          ? "Owner-authorized TikTok lookup is not configured yet. Configure the approved TikTok OAuth integration before using this mode."
-          : "The public lookup provider is not configured yet. Add TIKTOK_INTELLIGENCE_API_URL and TIKTOK_INTELLIGENCE_API_KEY in the server environment to enable live account searches.",
+        error: "The public lookup provider is not configured yet. Add TIKTOK_INTELLIGENCE_API_URL and TIKTOK_INTELLIGENCE_API_KEY in the server environment to enable live account searches.",
       }, { status: 503 });
     }
 
@@ -112,7 +110,7 @@ export async function POST(request: Request) {
     }
     const payload = await providerResponse.json() as Record<string, unknown>;
     const raw = payload.account && typeof payload.account === "object" ? payload.account as Record<string, unknown> : payload;
-    return NextResponse.json({ account: normalize(raw, username, mode === "connected" ? "Owner-authorized provider" : "Public profile provider") });
+    return NextResponse.json({ account: normalize(raw, username, "Public profile provider") });
   } catch (error) {
     console.error("TikTok account intelligence lookup failed:", error);
     return NextResponse.json({ error: "Unable to complete the account lookup. Please try again later." }, { status: 502 });
