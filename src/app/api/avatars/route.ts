@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { avatarPresets } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
+import { getSessionUser, isSameOrigin } from "@/lib/auth";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
@@ -11,12 +12,16 @@ function normalizeUsername(value: unknown): string {
 }
 
 export async function POST(request: Request) {
+  const user = await getSessionUser(request);
+  if (user?.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   try {
     await ensureSeeded();
     const body = (await request.json()) as Record<string, unknown>;
 
-    const displayName = String(body.displayName || "New VIP").slice(0, 120);
-    const rawHandle = String(body.tiktokUsername || "@vip_viewer").trim();
+    const displayName = String(body.displayName || "").trim().slice(0, 120);
+    const rawHandle = String(body.tiktokUsername || "").trim();
+    if (!displayName || !rawHandle) return NextResponse.json({ error: "A TikTok username and display name are required" }, { status: 400 });
     const normalizedUsername = normalizeUsername(rawHandle);
     if (!normalizedUsername || normalizedUsername.length > 79) {
       return NextResponse.json({ error: "Valid TikTok username is required" }, { status: 400 });
@@ -36,7 +41,7 @@ export async function POST(request: Request) {
       const visualProfile = {
         displayName,
         tiktokUsername,
-        avatarUrl: String(body.avatarUrl || "/avatars/a1.png"),
+        avatarUrl: typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 2000) : "",
         frameSlug: String(body.frameSlug || "ember-dragon"),
         nameAnimation: String(body.nameAnimation || "aurora"),
         particleFx: String(body.particleFx || "sparkles"),
@@ -57,9 +62,12 @@ export async function POST(request: Request) {
       const [created] = await tx.insert(avatarPresets)
         .values({
           ...visualProfile,
-          isPinned: true,
-          coinsTotal: Number(body.coinsTotal || 500),
-          likesTotal: Number(body.likesTotal || 1200),
+          isPinned: false,
+          coinsTotal: 0,
+          likesTotal: 0,
+          weeklyCoins: 0,
+          allTimeCoins: 0,
+          sharesTotal: 0,
         })
         .returning();
       return { preset: created, reusedExisting: false };
@@ -73,6 +81,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const user = await getSessionUser(request);
+  if (user?.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   try {
     await ensureSeeded();
     const body = (await request.json()) as Record<string, unknown>;
@@ -90,7 +101,6 @@ export async function PATCH(request: Request) {
     if (typeof body.role === "string") patch.role = body.role;
     if (typeof body.glowColor === "string") patch.glowColor = body.glowColor;
     if (typeof body.welcomeMessage === "string") patch.welcomeMessage = body.welcomeMessage;
-    if (typeof body.coinsTotal === "number") patch.coinsTotal = body.coinsTotal;
     if (typeof body.isPinned === "boolean") patch.isPinned = body.isPinned;
 
     const requestedUsername = typeof body.tiktokUsername === "string"
@@ -133,6 +143,9 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const user = await getSessionUser(request);
+  if (user?.role !== "admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   try {
     await ensureSeeded();
     const { searchParams } = new URL(request.url);
