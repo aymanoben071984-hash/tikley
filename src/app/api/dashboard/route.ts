@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { avatarPresets, gameConfigs, linkScenes, liveEvents, overlayHeartbeats, streamerProfiles, widgetConfigs } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
-import { listTopBoards, resetBoardsOnLive } from "@/lib/topBoardsServer";
+import { listTopBoards } from "@/lib/topBoardsServer";
 import { desc, eq, gt } from "drizzle-orm";
 import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
@@ -34,8 +34,7 @@ export async function PATCH(request:Request){
   if(typeof body.avatarFrame==="string")patch.avatarFrame=body.avatarFrame;
   if(typeof body.bio==="string")patch.bio=body.bio;
   if(typeof body.connectionStatus==="string"){
-   patch.connectionStatus=body.connectionStatus;
-   if(body.connectionStatus==="live"&&current.connectionStatus!=="live")await resetBoardsOnLive();
+   return NextResponse.json({error:"LIVE connection status is controlled by authenticated TikTok ingestion."},{status:403});
   }
   if(typeof body.locale==="string")patch.locale=body.locale;
   if(typeof body.accentPreset==="string")patch.accentPreset=body.accentPreset;
