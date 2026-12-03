@@ -36,7 +36,7 @@ PostgreSQL migration `0007_prevent_avatar_preset_duplicates.sql` is authoritativ
 - Increment `likes_total` only for a newly inserted `live_events` row.
 - The old database had historical duplicate avatar rows; migration 0007 explicitly avoids destructive merging and a global unique index.
 
-The D1 branch now includes `0002_live_like_aggregation.sql`, a SQLite AFTER INSERT trigger that mirrors the PostgreSQL trigger: it normalizes leading @ signs, selects the canonical row using the same pinned/oldest/id ordering, updates its display name/avatar/like total, or inserts one unpinned row if none exists. SQLite/D1 serializes writes, so the PostgreSQL advisory-lock primitive is not copied. The trigger runs as part of the event insert transaction. The behavior test now exercises this trigger rather than manually applying the avatar increment. Do not add a unique username index until an exported backup has been inspected and duplicate reconciliation is approved.
+The D1 branch includes `0002_live_like_aggregation.sql` and `0003_live_event_aggregates.sql`. SQLite AFTER INSERT triggers mirror the PostgreSQL aggregation behavior: they normalize leading @ signs, select the canonical avatar row using the same pinned/oldest/id ordering, update or insert likes/gifts/shares, update session counters, and increment the configured gift goal for coin events. SQLite/D1 serializes writes, so PostgreSQL advisory-lock primitives are not copied. Trigger effects occur as part of the event insert transaction. The behavior tests execute these triggers instead of manually applying avatar or session increments. Do not add a unique username index until an exported backup has been inspected and duplicate reconciliation is approved.
 
 ### 2. Event idempotency and session gating
 
@@ -44,7 +44,7 @@ The D1 branch now includes `0002_live_like_aggregation.sql`, a SQLite AFTER INSE
 
 - Reject events for inactive or stale session IDs.
 - Treat duplicate source event IDs as successful no-ops.
-- Apply event row + counters + avatar totals atomically; the new D1 like trigger covers avatar like totals when the event row is inserted.
+- Apply event row + session counters + avatar likes/gifts/shares + gift-goal progress atomically through the D1 AFTER INSERT triggers.
 - Do not run post-commit gift effects or song-request enqueueing before the event transaction succeeds.
 
 ### 3. Session lifecycle and leaderboard semantics
