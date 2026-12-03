@@ -14,7 +14,7 @@ export async function GET(){
    db.select().from(avatarPresets).orderBy(desc(avatarPresets.coinsTotal)),db.select().from(gameConfigs),
    db.select().from(linkScenes),db.select().from(liveEvents).where(isNotNull(liveEvents.sourceEventId)).orderBy(desc(liveEvents.id)).limit(35),
    listTopBoards(),db.select().from(overlayHeartbeats).where(gt(overlayHeartbeats.lastSeenAt,cutoff)),
-   db.select({username:liveEvents.username}).from(liveEvents).where(and(isNotNull(liveEvents.sourceEventId),inArray(liveEvents.eventType,["gift","like","share"])))
+   db.select({username:liveEvents.username}).from(liveEvents).where(and(isNotNull(liveEvents.sourceEventId),inArray(liveEvents.eventType,["gift","like","join","follow","share","chat"])))
   ]);
   const verifiedHandles=new Set(participantRows.map(row=>row.username.trim().replace(/^@+/,"").toLowerCase()));
   const avatars=avatarRows.filter(row=>verifiedHandles.has(row.tiktokUsername.trim().replace(/^@+/,"").toLowerCase()));
