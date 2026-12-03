@@ -138,7 +138,7 @@ export async function POST(request: Request) {
       // use the same transaction-scoped per-username advisory lock as that trigger,
       // preventing concurrent event/API requests from creating parallel profiles.
       if (coins > 0 || shares > 0) {
-        const normalizedUsername = username.toLowerCase().replace(/^@+/, "");
+        const normalizedUsername = username.trim().replace(/^@+/, "").toLowerCase();
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${normalizedUsername}, 0))`);
 
         const [preset] = await tx.select({ id: avatarPresets.id })
