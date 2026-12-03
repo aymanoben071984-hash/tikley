@@ -19,8 +19,8 @@ def open_db():
         conn.executescript(migration.read_text(encoding="utf-8"))
     conn.execute(
         """INSERT INTO streamer_profiles
-           (display_name, tiktok_handle, connection_status, live_session_id)
-           VALUES ('Tikley', '@aymenvoiceover', 'live', 'session-1')"""
+           (display_name, tiktok_handle, connection_status, live_session_id, session_likes)
+           VALUES ('Tikley', '@aymenvoiceover', 'live', 'session-1', 0)"""
     )
     return conn
 
@@ -91,9 +91,6 @@ class D1BehaviorTests(unittest.TestCase):
             ingest_like(self.db, event_id="evt-1", username="viewer", likes=25),
             "duplicate",
         )
-        row = self.db.execute(
-            "SELECT likes_total FROM avatar_presets WHERE tiktok_username='@@Viewer'"
-        ).fetchone()
         # First event is normalized by the SQLite trigger when it creates the row.
         row = self.db.execute(
             "SELECT likes_total FROM avatar_presets WHERE lower(ltrim(tiktok_username, '@'))='viewer'"
