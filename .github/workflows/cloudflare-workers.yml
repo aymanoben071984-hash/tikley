@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - migration/cloudflare-staging-deploy
+      - migration/cloudflare-optimization
   pull_request:
     branches:
       - main
