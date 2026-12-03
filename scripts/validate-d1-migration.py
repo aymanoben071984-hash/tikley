@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Validate the initial Cloudflare D1 migration with SQLite before deployment."""
+"""Validate every checked-in Cloudflare D1 SQL migration with SQLite."""
 from pathlib import Path
 import sqlite3
 import sys
 
-migration = Path("src/db/d1-migrations/0001_initial.sql")
-if not migration.is_file():
-    sys.exit(f"Missing D1 migration: {migration}")
+migrations = sorted(Path("src/db/d1-migrations").glob("*.sql"))
+if not migrations:
+    sys.exit("No D1 SQL migrations found")
 
 connection = sqlite3.connect(":memory:")
 connection.execute("PRAGMA foreign_keys = ON")
 try:
-    connection.executescript(migration.read_text(encoding="utf-8"))
+    for migration in migrations:
+        connection.executescript(migration.read_text(encoding="utf-8"))
+
     tables = {
         row[0]
         for row in connection.execute(
@@ -27,11 +29,12 @@ try:
     missing = expected - tables
     unexpected = tables - expected
     if missing or unexpected:
-        raise RuntimeError(f"Table mismatch; missing={sorted(missing)}, unexpected={sorted(unexpected)}")
+        raise RuntimeError(
+            f"Table mismatch; missing={sorted(missing)}, unexpected={sorted(unexpected)}"
+        )
 
     indexes = {
-        row[0]
-        for row in connection.execute(
+        row[0] for row in connection.execute(
             "SELECT name FROM sqlite_master WHERE type='index'"
         )
     }
@@ -44,6 +47,14 @@ try:
     }
     if not required_indexes.issubset(indexes):
         raise RuntimeError(f"Missing indexes: {sorted(required_indexes - indexes)}")
+
+    triggers = {
+        row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='trigger'"
+        )
+    }
+    if "live_events_apply_like_to_avatar_preset" not in triggers:
+        raise RuntimeError("Missing live-like aggregation trigger")
 
     connection.execute(
         "INSERT INTO auth_users(email,password_hash) VALUES('migration-test@example.invalid','hash')"
@@ -60,6 +71,9 @@ try:
     else:
         raise RuntimeError("auth_sessions foreign-key constraint is not enforced")
 
-    print(f"D1 migration valid: {len(expected)} tables and required indexes created.")
+    print(
+        f"D1 migrations valid: {len(expected)} tables, "
+        f"{len(required_indexes)} required indexes, {len(triggers)} trigger(s)."
+    )
 finally:
     connection.close()
