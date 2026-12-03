@@ -49,6 +49,9 @@ export async function POST(request: Request) {
 
     const isAdmin = admin?.role === "admin";
     if (!workerAuthorized && !isAdmin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!workerAuthorized && eventType !== "effect") {
+      return NextResponse.json({ error: "Viewer events must come from authenticated TikTok ingestion" }, { status: 403 });
+    }
 
     const rawUsername = typeof body.username === "string" ? body.username.trim().replace(/^@/, "") : "";
     const username = rawUsername || (isAdmin ? "tikley_test" : "");
