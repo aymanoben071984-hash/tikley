@@ -6,7 +6,7 @@ import { ensureSeeded } from "@/lib/seed";
 import { getSessionUser, isSameOrigin } from "@/lib/auth";
 import { evaluateGiftActions } from "@/lib/giftActionsServer";
 import { enqueueSongRequest } from "@/lib/musicRequests";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function GET() {
     if (profile?.connectionStatus !== "live") {
       return NextResponse.json({ events: [], live: false }, { headers: { "Cache-Control": "no-store, max-age=0" } });
     }
-    const events = await db.select().from(liveEvents).orderBy(desc(liveEvents.id)).limit(40);
+    const events = await db.select().from(liveEvents).where(isNotNull(liveEvents.sourceEventId)).orderBy(desc(liveEvents.id)).limit(40);
     return NextResponse.json({ events, live: true }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {
     console.error("GET /api/events failed:", error);
