@@ -19,8 +19,9 @@ def open_db():
         conn.executescript(migration.read_text(encoding="utf-8"))
     conn.execute(
         """INSERT INTO streamer_profiles
-           (display_name, tiktok_handle, connection_status, live_session_id, session_likes)
-           VALUES ('Tikley', '@aymenvoiceover', 'live', 'session-1', 0)"""
+           (display_name, tiktok_handle, connection_status, live_session_id,
+            session_coins, session_likes, session_gifts, session_new_followers, session_peak_viewers)
+           VALUES ('Tikley', '@aymenvoiceover', 'live', 'session-1', 0, 0, 0, 0, 0)"""
     )
     return conn
 
@@ -49,11 +50,7 @@ def ingest_like(conn, *, event_id, username, likes, display_name="Viewer",
         if cur.rowcount == 0:
             return "duplicate"
 
-        # The AFTER INSERT trigger updates/inserts exactly one canonical avatar row.
-        conn.execute(
-            "UPDATE streamer_profiles SET session_likes = session_likes + ?",
-            (likes,),
-        )
+        # SQLite AFTER INSERT triggers update avatar and session aggregates atomically.
     return "created"
 
 
