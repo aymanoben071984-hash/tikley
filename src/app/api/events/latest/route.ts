@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { liveEvents } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     const [row] = await db
       .select()
       .from(liveEvents)
-      .where(and(eq(liveEvents.eventType, type)))
+      .where(and(eq(liveEvents.eventType, type), isNotNull(liveEvents.sourceEventId)))
       .orderBy(desc(liveEvents.id))
       .limit(1);
 
