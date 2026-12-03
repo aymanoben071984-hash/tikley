@@ -362,41 +362,9 @@ export const BOARD_TYPE_COLUMN: Record<BoardType, "likesTotal" | "coinsTotal" | 
   "alltime-supporters": "allTimeCoins",
 };
 
-const SAMPLE_NAMES = [
-  ["mira_lee", "Mira Lee", "sakura-fox"],
-  ["hoda.k", "Hoda K", "arcade-bunny"],
-  ["zeyad.gg", "Zeyad", "stormfang-wolf"],
-  ["kairos_live", "Kairos", "volt-fox"],
-  ["luna.vibe", "Luna Vibe", "moonpaw-cat"],
-  ["nour.gg", "Nour", "astral-raven"],
-  ["sora.tt", "Sora", "cloudwing-halo"],
-  ["tariq99", "Tariq", "blue-dragon"],
-  ["yuna_live", "Yuna", "honeybee-royale"],
-  ["leoflame", "LeoFlame", "ember-koi"],
-] as const;
-
-/** Sample supporters that fill the preview before the first real gift. */
+/** No sample identities are used in LIVE leaderboards or previews. */
 export function sampleSupporters(): AvatarPreset[] {
-  const now = new Date(0);
-  return SAMPLE_NAMES.map(([handle, name, frame], i) => ({
-    id: -(i + 1),
-    displayName: name,
-    tiktokUsername: `@${handle}`,
-    avatarUrl: `/avatars/a${i + 2}.png`,
-    frameSlug: frame,
-    nameAnimation: "none",
-    particleFx: "sparkles",
-    role: "vip",
-    glowColor: "#28c7fa",
-    welcomeMessage: "",
-    coinsTotal: Math.round(8420 / (1 + i * 0.55)),
-    likesTotal: Math.round(31200 / (1 + i * 0.42)),
-    sharesTotal: Math.round(148 / (1 + i * 0.5)),
-    weeklyCoins: Math.round(15800 / (1 + i * 0.5)),
-    allTimeCoins: Math.round(96400 / (1 + i * 0.6)),
-    isPinned: true,
-    createdAt: now,
-  }));
+  return [];
 }
 
 export function getBoardValue(a: AvatarPreset, type: BoardType): number {
