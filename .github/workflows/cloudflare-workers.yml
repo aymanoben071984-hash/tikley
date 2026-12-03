@@ -45,6 +45,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Validate D1 migration SQL
+        run: python3 scripts/validate-d1-migration.py
+
       - name: Security tests
         run: npm test
 
