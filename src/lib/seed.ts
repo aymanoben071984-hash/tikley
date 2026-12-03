@@ -98,7 +98,7 @@ async function runInitialSeed(): Promise<void> {
     avatarUrl: "",
     avatarFrame: "ember-dragon",
     bio: "TikTok LIVE creator",
-    connectionStatus: "offline",
+    connectionStatus: "waiting",
     followersCount: 0,
     followingCount: 0,
     likesCount: 0,
