@@ -122,11 +122,11 @@ export async function GET(request: Request) {
       display,
       profile,
       widgets,
-      avatars: verifiedAvatars,
-      topListAvatars,
+      avatars: profile?.connectionStatus === "live" ? verifiedAvatars : [],
+      topListAvatars: profile?.connectionStatus === "live" ? topListAvatars : [],
       games,
       scenes,
-      events,
+      events: profile?.connectionStatus === "live" ? events : [],
       boards,
     }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {
