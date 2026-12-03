@@ -78,6 +78,28 @@ def insert_song_request(conn, event_id, username, title, video_id):
     ).rowcount
 
 
+def heartbeat(conn, client_id, target, platform):
+    """Atomic D1 upsert that refreshes known clients and enforces the 100-client cap."""
+    with conn:
+        conn.execute(
+            "DELETE FROM overlay_heartbeats WHERE last_seen_at < unixepoch() - 86400"
+        )
+        return conn.execute(
+            """INSERT INTO overlay_heartbeats
+               (client_id, overlay_target, platform_hint, last_seen_at)
+               SELECT ?, ?, ?, unixepoch()
+               WHERE EXISTS (
+                 SELECT 1 FROM overlay_heartbeats WHERE client_id = ?
+               )
+               OR (SELECT count(*) FROM overlay_heartbeats) < 100
+               ON CONFLICT(client_id) DO UPDATE SET
+                 overlay_target = excluded.overlay_target,
+                 platform_hint = excluded.platform_hint,
+                 last_seen_at = excluded.last_seen_at""",
+            (client_id, target, platform, client_id),
+        ).rowcount
+
+
 class D1BehaviorTests(unittest.TestCase):
     def setUp(self):
         self.db = open_db()
@@ -213,6 +235,38 @@ class D1BehaviorTests(unittest.TestCase):
         self.assertEqual(profile["session_gifts"], 1)
         self.assertEqual(profile["session_coins"], 0)
         self.assertEqual(self.db.execute("SELECT count(*) FROM avatar_presets").fetchone()[0], 0)
+
+    def test_overlay_heartbeat_upsert_enforces_cap_and_cleans_stale_rows(self):
+        self.db.executemany(
+            """INSERT INTO overlay_heartbeats (client_id, overlay_target, last_seen_at)
+               VALUES (?, 'scene', unixepoch())""",
+            [(f"client-{i}",) for i in range(100)],
+        )
+        self.assertEqual(heartbeat(self.db, "client-overflow", "top", "OBS Studio"), 0)
+        self.assertEqual(
+            self.db.execute("SELECT count(*) FROM overlay_heartbeats").fetchone()[0],
+            100,
+        )
+        self.assertEqual(heartbeat(self.db, "client-1", "top/2", "OBS Studio"), 1)
+        refreshed = self.db.execute(
+            "SELECT overlay_target, platform_hint FROM overlay_heartbeats WHERE client_id='client-1'"
+        ).fetchone()
+        self.assertEqual((refreshed["overlay_target"], refreshed["platform_hint"]),
+                         ("top/2", "OBS Studio"))
+
+        self.db.execute(
+            "UPDATE overlay_heartbeats SET last_seen_at=unixepoch()-90000 WHERE client_id='client-0'"
+        )
+        self.assertEqual(heartbeat(self.db, "client-overflow", "scene", "Browser Source"), 1)
+        self.assertEqual(
+            self.db.execute("SELECT count(*) FROM overlay_heartbeats").fetchone()[0],
+            100,
+        )
+        self.assertIsNone(
+            self.db.execute(
+                "SELECT client_id FROM overlay_heartbeats WHERE client_id='client-0'"
+            ).fetchone()
+        )
 
     def test_new_live_resets_live_boards_but_preserves_weekly_and_all_time(self):
         self.db.execute(
