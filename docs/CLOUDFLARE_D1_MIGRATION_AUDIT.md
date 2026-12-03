@@ -57,7 +57,7 @@ The chat path recognizes slash-prefixed requests and calls `enqueueSongRequest()
 
 ### 5. Overlay reads and heartbeat writes
 
-The overlay endpoint performs selective reads based on target type and throttles heartbeat writes. Preserve the response contract and the reduced query footprint. Replace the advisory heartbeat lock with an atomic D1 upsert/conditional batch, including stale-row cleanup and the 100-client cap.
+The overlay endpoint performs selective reads based on target type and throttles heartbeat writes. Preserve the response contract and the reduced query footprint. Replace the advisory heartbeat lock with an atomic D1 upsert/conditional batch, including stale-row cleanup and the 100-client cap. The SQLite behavior test now exercises the conditional INSERT/UPSERT that refreshes known clients, rejects a 101st active client, and reuses a slot after stale-row cleanup.
 
 ## Schema and migration validation gaps
 
