@@ -67,8 +67,14 @@ def insert_song_request(conn, event_id, username, title, video_id):
            WHERE NOT EXISTS (
              SELECT 1 FROM music_requests WHERE source_event_id = ?
            )
+             AND NOT EXISTS (
+               SELECT 1 FROM music_requests
+               WHERE requester_username = ?
+                 AND status IN ('pending', 'playing')
+                 AND created_at >= unixepoch() - 30
+             )
            ON CONFLICT(source_event_id) DO NOTHING""",
-        (event_id, username, username, "/" + title, video_id, title, event_id),
+        (event_id, username, username, "/" + title, video_id, title, event_id, username),
     ).rowcount
 
 
@@ -152,6 +158,60 @@ class D1BehaviorTests(unittest.TestCase):
         )
         self.assertEqual(result, "inactive")
         self.assertEqual(self.db.execute("SELECT count(*) FROM live_events").fetchone()[0], 0)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM avatar_presets").fetchone()[0], 0)
+
+    def test_gift_share_and_follow_triggers_update_aggregates_and_goal(self):
+        self.db.execute(
+            """INSERT INTO widget_configs (widget_key, title, custom_settings)
+               VALUES ('goals', 'Gift Goal', '{"current":10}')"""
+        )
+        self.db.execute(
+            """INSERT INTO avatar_presets
+               (display_name,tiktok_username,avatar_url,coins_total,likes_total,
+                weekly_coins,all_time_coins,shares_total,is_pinned)
+               VALUES ('Supporter','@supporter','/old.png',5,2,30,40,0,0)"""
+        )
+        with self.db:
+            self.db.execute(
+                """INSERT INTO live_events
+                   (source_event_id,event_type,username,display_name,avatar_url,coins)
+                   VALUES ('gift-1','gift','supporter','Supporter New','/new.png',15)"""
+            )
+            self.db.execute(
+                """INSERT INTO live_events
+                   (source_event_id,event_type,username,display_name,avatar_url)
+                   VALUES ('share-1','share','supporter','Supporter New','/new.png')"""
+            )
+            self.db.execute(
+                """INSERT INTO live_events
+                   (source_event_id,event_type,username,display_name,avatar_url)
+                   VALUES ('follow-1','follow','newviewer','New Viewer','/new-viewer.png')"""
+            )
+        preset = self.db.execute(
+            "SELECT * FROM avatar_presets WHERE tiktok_username='@supporter'"
+        ).fetchone()
+        self.assertEqual((preset["coins_total"], preset["weekly_coins"],
+                          preset["all_time_coins"], preset["shares_total"]),
+                         (20, 45, 55, 1))
+        self.assertEqual(preset["avatar_url"], "/new.png")
+        profile = self.db.execute("SELECT * FROM streamer_profiles").fetchone()
+        self.assertEqual((profile["session_coins"], profile["session_gifts"],
+                          profile["session_new_followers"]), (15, 1, 1))
+        goal = self.db.execute(
+            "SELECT json_extract(custom_settings, '$.current') FROM widget_configs WHERE widget_key='goals'"
+        ).fetchone()[0]
+        self.assertEqual(goal, 25)
+
+    def test_zero_coin_gift_counts_as_gift_without_creating_supporter(self):
+        with self.db:
+            self.db.execute(
+                """INSERT INTO live_events
+                   (source_event_id,event_type,username,display_name,avatar_url,coins)
+                   VALUES ('free-gift','gift','freeviewer','Free Viewer','/free.png',0)"""
+            )
+        profile = self.db.execute("SELECT * FROM streamer_profiles").fetchone()
+        self.assertEqual(profile["session_gifts"], 1)
+        self.assertEqual(profile["session_coins"], 0)
         self.assertEqual(self.db.execute("SELECT count(*) FROM avatar_presets").fetchone()[0], 0)
 
     def test_new_live_resets_live_boards_but_preserves_weekly_and_all_time(self):
