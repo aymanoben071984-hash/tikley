@@ -285,6 +285,10 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
 
   const handleFireEvent = useCallback(
     async (payload: Record<string, unknown>, silent = false) => {
+      if (payload.eventType !== "effect") {
+        showToast("Viewer events are accepted only from your connected TikTok LIVE.");
+        return;
+      }
       try {
         const res = await fetch("/api/events", {
           method: "POST",
@@ -852,7 +856,7 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
                             TikTok LIVE Connection
                           </h2>
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            Enter your TikTok username — we connect your LIVE automatically, with sample data standing in until you go live.
+                            Enter your TikTok username. Tikley displays viewer activity only after the connected TikTok account starts a real LIVE.
                           </p>
                         </div>
                       </div>
