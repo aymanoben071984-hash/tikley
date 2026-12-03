@@ -12,7 +12,7 @@ import { ensureSeeded } from "@/lib/seed";
 import { listTopBoards } from "@/lib/topBoardsServer";
 import { overlayDisplays } from "@/db/schema";
 import { normalizeDisplay } from "@/lib/overlayDisplay";
-import { count, desc, eq, inArray, lt } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -92,6 +92,7 @@ export async function GET(request: Request) {
       events,
       boards,
       [displayRow],
+      participantRows,
     ] = await Promise.all([
       db.select().from(streamerProfiles).limit(1),
       needsWidgets ? db.select().from(widgetConfigs) : Promise.resolve([]),
@@ -100,30 +101,32 @@ export async function GET(request: Request) {
       needsScenes ? db.select().from(linkScenes) : Promise.resolve([]),
       needsEvents
         ? db.select().from(liveEvents)
-            .where(inArray(liveEvents.eventType, ["gift", "like", "join", "follow", "share", "chat"]))
+            .where(and(isNotNull(liveEvents.sourceEventId), inArray(liveEvents.eventType, ["gift", "like", "join", "follow", "share", "chat"])))
             .orderBy(desc(liveEvents.id))
             .limit(20)
         : Promise.resolve([]),
       needsBoards ? listTopBoards() : Promise.resolve([]),
       db.select().from(overlayDisplays).where(eq(overlayDisplays.overlayKey, displayKey)).limit(1),
+      needsAvatars ? db.select({ username: liveEvents.username }).from(liveEvents).where(and(isNotNull(liveEvents.sourceEventId), inArray(liveEvents.eventType, ["gift", "like", "join", "follow", "share", "chat"]))) : Promise.resolve([]),
     ]);
 
-    // Top boards are scoped to the current LIVE counters, not historical event rows.
-    // Counters are reset by the LIVE-session lifecycle; zero-score users stay hidden.
-    const topListAvatars = avatars.filter((avatar) =>
-      avatar.coinsTotal > 0 || avatar.likesTotal > 0,
-    );
+    // Only profiles with a provider-issued TikTok event ID are eligible for overlays.
+    // This keeps legacy/demo rows (which have NULL source_event_id) out of all viewer surfaces.
+    const verifiedHandles = new Set(participantRows.map((row) => row.username.trim().replace(/^@+/, "").toLowerCase()));
+    const verifiedAvatars = avatars.filter((avatar) => verifiedHandles.has(avatar.tiktokUsername.trim().replace(/^@+/, "").toLowerCase()));
+    // Top boards are scoped to the current LIVE counters; zero-score users stay hidden.
+    const topListAvatars = verifiedAvatars.filter((avatar) => avatar.coinsTotal > 0 || avatar.likesTotal > 0);
     const display = normalizeDisplay(displayRow?.settings);
 
     return NextResponse.json({
       display,
       profile,
       widgets,
-      avatars,
-      topListAvatars,
+      avatars: profile?.connectionStatus === "live" ? verifiedAvatars : [],
+      topListAvatars: profile?.connectionStatus === "live" ? topListAvatars : [],
       games,
       scenes,
-      events,
+      events: profile?.connectionStatus === "live" ? events : [],
       boards,
     }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {

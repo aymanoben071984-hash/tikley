@@ -119,7 +119,7 @@ export function TopBoardsManager({ boards, avatars, onRefresh, onFireEvent, onCo
   const [justSaved, setJustSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showNewMenu, setShowNewMenu] = useState(false);
-  const [previewData, setPreviewData] = useState<"sample" | "live">("sample");
+  const [previewData, setPreviewData] = useState<"sample" | "live">("live");
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const dirty = draft !== null && JSON.stringify(draft) !== savedJson;

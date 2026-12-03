@@ -2,20 +2,23 @@ import { db } from "@/db";
 import { avatarPresets, gameConfigs, linkScenes, liveEvents, overlayHeartbeats, streamerProfiles, widgetConfigs } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
 import { listTopBoards } from "@/lib/topBoardsServer";
-import { desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull } from "drizzle-orm";
 import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 export async function GET(){
  try{
   await ensureSeeded();
   const cutoff=new Date(Date.now()-20_000);
-  const [[profile],widgets,avatars,games,scenes,events,boards,activeOverlays]=await Promise.all([
+  const [[profile],widgets,avatarRows,games,scenes,eventRows,boards,activeOverlays,participantRows]=await Promise.all([
    db.select().from(streamerProfiles).limit(1),db.select().from(widgetConfigs),
    db.select().from(avatarPresets).orderBy(desc(avatarPresets.coinsTotal)),db.select().from(gameConfigs),
-   db.select().from(linkScenes),db.select().from(liveEvents).orderBy(desc(liveEvents.id)).limit(35),
-   listTopBoards(),db.select().from(overlayHeartbeats).where(gt(overlayHeartbeats.lastSeenAt,cutoff))
+   db.select().from(linkScenes),db.select().from(liveEvents).where(isNotNull(liveEvents.sourceEventId)).orderBy(desc(liveEvents.id)).limit(35),
+   listTopBoards(),db.select().from(overlayHeartbeats).where(gt(overlayHeartbeats.lastSeenAt,cutoff)),
+   db.select({username:liveEvents.username}).from(liveEvents).where(and(isNotNull(liveEvents.sourceEventId),inArray(liveEvents.eventType,["gift","like","join","follow","share","chat"])))
   ]);
-  return NextResponse.json({profile,widgets,avatars,games,scenes,events:profile?.connectionStatus==="live"?events:[],activeOverlays,boards});
+  const verifiedHandles=new Set(participantRows.map(row=>row.username.trim().replace(/^@+/,"").toLowerCase()));
+  const avatars=avatarRows.filter(row=>verifiedHandles.has(row.tiktokUsername.trim().replace(/^@+/,"").toLowerCase()));
+  return NextResponse.json({profile,widgets,avatars,games,scenes,events:profile?.connectionStatus==="live"?eventRows:[],activeOverlays,boards});
  }catch(error){console.error("GET /api/dashboard failed:",error);return NextResponse.json({error:"Failed to load dashboard state"},{status:500});}
 }
 export async function PATCH(request:Request){

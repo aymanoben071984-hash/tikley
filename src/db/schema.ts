@@ -73,12 +73,12 @@ export const avatarPresets = pgTable("avatar_presets", {
   role: varchar("role", { length: 32 }).notNull().default("vip"),
   glowColor: varchar("glow_color", { length: 32 }).notNull().default("#ff7a18"),
   welcomeMessage: text("welcome_message").notNull().default("entered the LIVE!"),
-  coinsTotal: integer("coins_total").notNull().default(1000),
-  likesTotal: integer("likes_total").notNull().default(4200),
+  coinsTotal: integer("coins_total").notNull().default(0),
+  likesTotal: integer("likes_total").notNull().default(0),
   sharesTotal: integer("shares_total").notNull().default(0),
   weeklyCoins: integer("weekly_coins").notNull().default(0),
   allTimeCoins: integer("all_time_coins").notNull().default(0),
-  isPinned: boolean("is_pinned").notNull().default(true),
+  isPinned: boolean("is_pinned").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

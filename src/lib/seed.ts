@@ -6,7 +6,7 @@ import {
   widgetConfigs,
 } from "@/db/schema";
 import { FREE_GAMES_CATALOG } from "@/lib/catalog";
-import { count } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { BREAKING_NEWS_DEFAULTS } from "@/lib/breakingNews";
 import { FLAG_HEARTS_DEFAULTS } from "@/lib/flagHearts";
 import { NOTES_STARTER } from "@/lib/streamNotes";
@@ -80,7 +80,35 @@ async function runSeed(): Promise<void> {
     await runInitialSeed();
     await ensureGameRows();
     await ensureExtraWidgets();
+    await ensureRealAccountDefaults();
   });
+}
+
+/** Replace only known template account values; never overwrite a user-configured handle. */
+async function ensureRealAccountDefaults(): Promise<void> {
+  const [profile] = await db.select().from(streamerProfiles).limit(1);
+  const placeholderHandles = new Set(["@yourname", "@aymenvoiceover"]);
+  if (profile && placeholderHandles.has(profile.tiktokHandle.trim().toLowerCase())) {
+    await db.update(streamerProfiles).set({
+      tiktokHandle: "@radiohawakom",
+      ...(profile.displayName === "Ava Stone" ? { displayName: "🇹🇳 AyMen Ben 🇹🇳" } : {}),
+      connectionStatus: "waiting",
+      liveSessionId: null,
+      updatedAt: new Date(),
+    }).where(eq(streamerProfiles.id, profile.id));
+  }
+
+  const [branding] = await db.select().from(widgetConfigs)
+    .where(eq(widgetConfigs.widgetKey, "branding"))
+    .limit(1);
+  const settings = (branding?.customSettings || {}) as Record<string, unknown>;
+  const oldHandle = typeof settings.tiktok === "string" ? settings.tiktok.trim().toLowerCase() : "";
+  if (branding && placeholderHandles.has(oldHandle)) {
+    await db.update(widgetConfigs).set({
+      customSettings: { ...settings, tiktok: "@radiohawakom" },
+      updatedAt: new Date(),
+    }).where(eq(widgetConfigs.id, branding.id));
+  }
 }
 
 async function runInitialSeed(): Promise<void> {
@@ -94,7 +122,7 @@ async function runInitialSeed(): Promise<void> {
 
   await db.insert(streamerProfiles).values({
     displayName: "🇹🇳 AyMen Ben 🇹🇳",
-    tiktokHandle: "@aymenvoiceover",
+    tiktokHandle: "@radiohawakom",
     avatarUrl: "",
     avatarFrame: "ember-dragon",
     bio: "TikTok LIVE creator",
@@ -316,7 +344,7 @@ async function runInitialSeed(): Promise<void> {
         soundEnabled: false,
         volume: 0,
         customSettings: {
-          tiktok: "@aymenvoiceover",
+          tiktok: "@radiohawakom",
           instagram: "",
           youtube: "",
           discord: "",

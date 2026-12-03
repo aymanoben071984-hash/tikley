@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { db } from "@/db";
 import { avatarPresets, liveEvents, streamerProfiles, widgetConfigs } from "@/db/schema";
 import { GIFT_CATALOG } from "@/lib/catalog";
@@ -6,7 +6,7 @@ import { ensureSeeded } from "@/lib/seed";
 import { getSessionUser, isSameOrigin } from "@/lib/auth";
 import { evaluateGiftActions } from "@/lib/giftActionsServer";
 import { enqueueSongRequest } from "@/lib/musicRequests";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function GET() {
     if (profile?.connectionStatus !== "live") {
       return NextResponse.json({ events: [], live: false }, { headers: { "Cache-Control": "no-store, max-age=0" } });
     }
-    const events = await db.select().from(liveEvents).orderBy(desc(liveEvents.id)).limit(40);
+    const events = await db.select().from(liveEvents).where(isNotNull(liveEvents.sourceEventId)).orderBy(desc(liveEvents.id)).limit(40);
     return NextResponse.json({ events, live: true }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {
     console.error("GET /api/events failed:", error);
@@ -54,13 +54,13 @@ export async function POST(request: Request) {
     }
 
     const rawUsername = typeof body.username === "string" ? body.username.trim().replace(/^@/, "") : "";
-    const username = rawUsername || (isAdmin ? "tikley_test" : "");
+    const username = rawUsername;
     if (!username || username.length > 80) return NextResponse.json({ error: "Real username required" }, { status: 400 });
     const rawDisplayName = typeof body.displayName === "string" && body.displayName.trim() ? body.displayName.trim().slice(0, 120) : "";
-    const displayName = rawDisplayName || (isAdmin ? "Tikley Test Viewer" : username);
+    const displayName = rawDisplayName || username;
     const rawAvatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.trim().slice(0, 2000) : "";
     // Keep events even when TikTok omits an avatar; preserve known real avatars on leaderboard profiles.
-    const avatarUrl = rawAvatarUrl || "/avatars/a1.png";
+    const avatarUrl = rawAvatarUrl;
     const avatarFrame = typeof body.avatarFrame === "string" && body.avatarFrame.trim() ? body.avatarFrame.trim().slice(0, 80) : "ember-dragon";
     let giftId: string | null = null;
     let giftName: string | null = null;
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
     const suppliedSourceEventId = typeof body.sourceEventId === "string" && /^[a-zA-Z0-9:_-]{1,128}$/.test(body.sourceEventId)
       ? body.sourceEventId
       : null;
-    const sourceEventId = suppliedSourceEventId || (isAdmin ? `admin-test:${randomUUID()}` : null);
+    const sourceEventId = suppliedSourceEventId;
     if (!sourceEventId) return NextResponse.json({ error: "Valid sourceEventId is required for idempotent ingestion" }, { status: 400 });
 
     // The event row and every persisted counter/goal update commit or roll back together.
@@ -153,7 +153,7 @@ export async function POST(request: Request) {
         if (preset) {
           await tx.update(avatarPresets).set({
             displayName,
-            ...(rawAvatarUrl && rawAvatarUrl !== "/avatars/a1.png" ? { avatarUrl: rawAvatarUrl } : {}),
+            ...(rawAvatarUrl ? { avatarUrl: rawAvatarUrl } : {}),
             coinsTotal: sql`${avatarPresets.coinsTotal} + ${coins}`,
             weeklyCoins: sql`${avatarPresets.weeklyCoins} + ${coins}`,
             allTimeCoins: sql`${avatarPresets.allTimeCoins} + ${coins}`,
