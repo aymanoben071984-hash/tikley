@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tikley-staging",
+  "account_id": "416e60278d0f71d3263ea7bfb7d697fa",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-25",
   "compatibility_flags": [
