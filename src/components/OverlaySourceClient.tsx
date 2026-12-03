@@ -60,6 +60,7 @@ export function OverlaySourceClient({ type, subId }: OverlaySourceClientProps) {
   const [state, setState] = useState<OverlayStatePayload | null>(null);
   const [previewBackdrop, setPreviewBackdrop] = useState<boolean>(false);
   const clientIdRef = useRef<string>("");
+  const lastHeartbeatAtRef = useRef<number>(0);
 
   useEffect(() => {
     const createClientId = () => {
@@ -106,14 +107,20 @@ export function OverlaySourceClient({ type, subId }: OverlaySourceClientProps) {
   const syncOverlay = useCallback(async () => {
     try {
       const cid = clientIdRef.current || "obs-source";
-      const res = await fetch(
-        `/api/overlay/state?clientId=${encodeURIComponent(cid)}&target=${encodeURIComponent(
-          targetLabel,
-        )}&displayKey=${encodeURIComponent(displayKey)}`,
-        { cache: "no-store" },
-      );
+      const heartbeatDue = Date.now() - lastHeartbeatAtRef.current >= 60_000;
+      const params = new URLSearchParams({
+        target: targetLabel,
+        displayKey,
+      });
+      // OBS state still refreshes at its normal cadence, but the database
+      // heartbeat is only needed once per minute (not on every state poll).
+      if (heartbeatDue) params.set("clientId", cid);
+      const res = await fetch(`/api/overlay/state?${params.toString()}`, {
+        cache: "no-store",
+      });
       if (!res.ok) return;
       const json = (await res.json()) as OverlayStatePayload;
+      if (heartbeatDue) lastHeartbeatAtRef.current = Date.now();
       setState(json);
     } catch {
       // Ignore transient network blips in long-lived OBS sources
@@ -246,7 +253,7 @@ export function OverlaySourceClient({ type, subId }: OverlaySourceClientProps) {
         bnState.config = { ...bnState.config, design: forced as typeof bnState.config.design };
       }
       return (
-        <div className="overlay-root fixed inset-x-0 bottom-0">
+        <div className="overlay-root fixed inset-0 flex items-end justify-center p-6">
           <BreakingNewsOverlay state={bnState} events={toBnEvents(events, bnState)} />
         </div>
       );

@@ -36,10 +36,11 @@ export async function GET(request: Request) {
         ? "TikTok LIVE Studio"
         : "Browser Source";
 
+    // Heartbeats are sent by the browser source at a much lower cadence than
+    // state polling. Keep the existing cap and stale-row cleanup for safety.
     if (clientId) {
       await withAdvisoryLock(LOCK_OVERLAY_HEARTBEATS, async () => {
         const now = new Date();
-        // Bound attacker-controlled heartbeat rows and keep only recently active clients.
         await db.delete(overlayHeartbeats).where(lt(overlayHeartbeats.lastSeenAt, new Date(now.getTime() - 24 * 60 * 60 * 1000)));
         const [existing] = await db.select({ clientId: overlayHeartbeats.clientId })
           .from(overlayHeartbeats).where(eq(overlayHeartbeats.clientId, clientId)).limit(1);
@@ -58,19 +59,55 @@ export async function GET(request: Request) {
     }
 
     const displayKey = (searchParams.get("displayKey") || target).slice(0, 120);
-    const [[profile], widgets, avatars, games, scenes, events, boards, [displayRow]] = await Promise.all([
+    const targetType = target.split("/")[0].toLowerCase();
+    const subTarget = target.split("/")[1]?.toLowerCase() || "";
+    const isScene = targetType === "scene";
+    const isTop = targetType === "top";
+    const isGame = targetType === "game";
+    const isEffects = targetType === "effects";
+    const specialTargets = new Set([
+      "scene", "top", "game", "quran", "gift-video", "ticker", "feed",
+      "social", "notes", "flag-hearts", "effects",
+    ]);
+    const isGenericWidget = !specialTargets.has(targetType);
+
+    // Each browser source only receives the data its renderer consumes.
+    // Previously every tiny overlay downloaded every avatar, event, scene,
+    // widget and game row on every 2.2-second poll.
+    const needsWidgets = isScene || isGenericWidget ||
+      ["social", "notes", "flag-hearts", "effects"].includes(targetType);
+    const needsAvatars = isScene || isTop || isGame || isGenericWidget;
+    const needsGames = isGame;
+    const needsScenes = isScene;
+    const needsEvents = isScene || isGenericWidget || isEffects ||
+      (isGame && subTarget === "breaking-news");
+    const needsBoards = isTop;
+
+    const [
+      [profile],
+      widgets,
+      avatars,
+      games,
+      scenes,
+      events,
+      boards,
+      [displayRow],
+    ] = await Promise.all([
       db.select().from(streamerProfiles).limit(1),
-      db.select().from(widgetConfigs),
-      db.select().from(avatarPresets).orderBy(desc(avatarPresets.coinsTotal)),
-      db.select().from(gameConfigs),
-      db.select().from(linkScenes),
-      db.select().from(liveEvents)
-        .where(inArray(liveEvents.eventType, ["gift", "like", "join", "follow", "share", "chat"]))
-        .orderBy(desc(liveEvents.id))
-        .limit(20),
-      listTopBoards(),
+      needsWidgets ? db.select().from(widgetConfigs) : Promise.resolve([]),
+      needsAvatars ? db.select().from(avatarPresets).orderBy(desc(avatarPresets.coinsTotal)) : Promise.resolve([]),
+      needsGames ? db.select().from(gameConfigs) : Promise.resolve([]),
+      needsScenes ? db.select().from(linkScenes) : Promise.resolve([]),
+      needsEvents
+        ? db.select().from(liveEvents)
+            .where(inArray(liveEvents.eventType, ["gift", "like", "join", "follow", "share", "chat"]))
+            .orderBy(desc(liveEvents.id))
+            .limit(20)
+        : Promise.resolve([]),
+      needsBoards ? listTopBoards() : Promise.resolve([]),
       db.select().from(overlayDisplays).where(eq(overlayDisplays.overlayKey, displayKey)).limit(1),
     ]);
+
     // Top boards are scoped to the current LIVE counters, not historical event rows.
     // Counters are reset by the LIVE-session lifecycle; zero-score users stay hidden.
     const topListAvatars = avatars.filter((avatar) =>

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - migration/cloudflare-staging-deploy
+      - migration/cloudflare-optimization
   pull_request:
     branches:
       - main
@@ -15,6 +16,8 @@ on:
       - "next.config.ts"
       - "open-next.config.ts"
       - "wrangler.jsonc"
+      - "scripts/**"
+      - "docs/**"
       - "Dockerfile"
       - ".dockerignore"
       - ".github/workflows/cloudflare-workers.yml"
@@ -44,6 +47,15 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Validate D1 migration SQL
+        run: python3 scripts/validate-d1-migration.py
+
+      - name: Validate PostgreSQL to D1 schema parity
+        run: python3 scripts/validate-d1-schema-parity.py
+
+      - name: D1 behavior integration tests
+        run: python3 scripts/test-d1-behavior.py
 
       - name: Security tests
         run: npm test
