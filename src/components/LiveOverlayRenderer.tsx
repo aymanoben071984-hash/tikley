@@ -67,7 +67,7 @@ export function OverlayWidgetView({
 
   if (widgetKey === "goals") {
     const label = settings.label ? String(settings.label) : tx("Daily Coin Goal");
-    const current = Number(settings.current ?? profile?.sessionCoins ?? 663);
+    const current = Number(settings.current ?? profile?.sessionCoins ?? 0);
     const target = Math.max(1, Number(settings.target || 1000));
     const pct = Math.min(100, Math.round((current / target) * 100));
     const vesselId = String(settings.vesselStyle || widget?.theme || "goal-liquid-heart");
@@ -114,17 +114,8 @@ export function OverlayWidgetView({
   }
 
   if (widgetKey === "gift-alerts" || widgetKey === "gift-videos") {
-    const latestGift =
-      events.find((e) => e.eventType === "gift") ?? {
-        id: 1,
-        displayName: "Mira Lee",
-        username: "@mira_lee",
-        avatarUrl: "/avatars/a2.png",
-        avatarFrame: frameOverride || "ember-dragon",
-        giftName: "Lion",
-        giftIcon: "/assets/gifts/lion.png",
-        coins: 29999,
-      };
+    const latestGift = events.find((e) => e.eventType === "gift");
+    if (!latestGift) return null;
 
     return (
       <div
@@ -173,16 +164,8 @@ export function OverlayWidgetView({
   }
 
   if (widgetKey === "follow-join") {
-    const latestJoinOrFollow =
-      events.find((e) => e.eventType === "join" || e.eventType === "follow") ?? {
-        id: 2,
-        eventType: "join",
-        displayName: "Zeyad K",
-        username: "@zeyad.gg",
-        avatarUrl: "/avatars/a3.png",
-        avatarFrame: frameOverride || "stormfang-wolf",
-        message: "VIP entered the LIVE!",
-      };
+    const latestJoinOrFollow = events.find((e) => e.eventType === "join" || e.eventType === "follow");
+    if (!latestJoinOrFollow) return null;
     const isFollow = latestJoinOrFollow.eventType === "follow";
 
     return (
@@ -269,6 +252,7 @@ export function OverlayWidgetView({
 
   if (widgetKey === "event-feed") {
     const recent = events.slice(0, 6);
+    if (recent.length === 0) return null;
     return (
       <div className="mx-auto w-full max-w-lg overflow-hidden rounded-full border border-white/15 bg-slate-950/85 px-4 py-2 backdrop-blur-md shadow-lg">
         <div className="flex items-center gap-5 whitespace-nowrap animate-ol-marquee">
@@ -307,6 +291,7 @@ export function OverlayWidgetView({
 
   if (widgetKey === "effects") {
     const latestEffect = events.find((e) => e.eventType === "effect");
+    if (!latestEffect) return null;
     const effectMeta =
       SCREEN_EFFECTS.find((s) => s.id === (latestEffect?.effectKey || widget?.theme)) ??
       SCREEN_EFFECTS[0];

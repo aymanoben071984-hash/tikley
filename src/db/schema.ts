@@ -13,29 +13,29 @@ import {
 
 export const streamerProfiles = pgTable("streamer_profiles", {
   id: serial("id").primaryKey(),
-  displayName: varchar("display_name", { length: 120 }).notNull().default("Ava Stone"),
-  tiktokHandle: varchar("tiktok_handle", { length: 80 }).notNull().default("@yourname"),
-  avatarUrl: text("avatar_url").notNull().default("/avatars/a1.png"),
+  displayName: varchar("display_name", { length: 120 }).notNull().default("🇹🇳 AyMen Ben 🇹🇳"),
+  tiktokHandle: varchar("tiktok_handle", { length: 80 }).notNull().default("@aymenvoiceover"),
+  avatarUrl: text("avatar_url").notNull().default(""),
   avatarFrame: varchar("avatar_frame", { length: 80 }).notNull().default("ember-dragon"),
   bio: text("bio")
     .notNull()
-    .default("Daily LIVE: games, music and chat with my community"),
+    .default("TikTok LIVE creator"),
   connectionStatus: varchar("connection_status", { length: 32 })
     .notNull()
-    .default("test_mode"), // "test_mode" | "waiting" | "live"
+    .default("waiting"), // "test_mode" | "waiting" | "live"
   liveSessionId: varchar("live_session_id", { length: 64 }),
-  followersCount: integer("followers_count").notNull().default(5453),
-  followingCount: integer("following_count").notNull().default(354),
-  likesCount: integer("likes_count").notNull().default(31900),
-  videosCount: integer("videos_count").notNull().default(79),
-  coinsBalance: integer("coins_balance").notNull().default(42),
-  sessionCoins: integer("session_coins").notNull().default(663),
-  sessionPeakViewers: integer("session_peak_viewers").notNull().default(76),
-  sessionAvgViewers: integer("session_avg_viewers").notNull().default(33),
-  sessionNewFollowers: integer("session_new_followers").notNull().default(14),
-  sessionLikes: integer("session_likes").notNull().default(116900),
-  sessionGifts: integer("session_gifts").notNull().default(51),
-  proPlanLabel: varchar("pro_plan_label", { length: 64 }).notNull().default("Pro · ends Oct 24"),
+  followersCount: integer("followers_count").notNull().default(0),
+  followingCount: integer("following_count").notNull().default(0),
+  likesCount: integer("likes_count").notNull().default(0),
+  videosCount: integer("videos_count").notNull().default(0),
+  coinsBalance: integer("coins_balance").notNull().default(0),
+  sessionCoins: integer("session_coins").notNull().default(0),
+  sessionPeakViewers: integer("session_peak_viewers").notNull().default(0),
+  sessionAvgViewers: integer("session_avg_viewers").notNull().default(0),
+  sessionNewFollowers: integer("session_new_followers").notNull().default(0),
+  sessionLikes: integer("session_likes").notNull().default(0),
+  sessionGifts: integer("session_gifts").notNull().default(0),
+  proPlanLabel: varchar("pro_plan_label", { length: 64 }).notNull().default(""),
   locale: varchar("locale", { length: 12 }).notNull().default("en"),
   accentPreset: varchar("accent_preset", { length: 32 }).notNull().default("cyan"),
   canvasFormat: varchar("canvas_format", { length: 24 }).notNull().default("9:16"), // "9:16" (TikTok Studio) | "16:9" (OBS)

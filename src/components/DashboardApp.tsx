@@ -64,7 +64,6 @@ import {
   Gauge,
   Gift,
   Heart,
-  Hourglass,
   ImageIcon,
   Layers,
   LayoutGrid,
@@ -221,9 +220,8 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
   const [darkMode, setDarkMode] = useState<boolean>(true);
   const [showPaletteMenu, setShowPaletteMenu] = useState<boolean>(false);
   const [showNotifMenu, setShowNotifMenu] = useState<boolean>(false);
-  const [autoStreamSim, setAutoStreamSim] = useState<boolean>(false);
   const [editingHandle, setEditingHandle] = useState<boolean>(false);
-  const [handleInput, setHandleInput] = useState<string>("@yourname");
+  const [handleInput, setHandleInput] = useState<string>("@aymenvoiceover");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [topOption, setTopOption] = useState<"A" | "B">("B");
 
@@ -252,7 +250,7 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
       const json = (await res.json()) as DashboardPayload;
       setData(json);
       setHandleInput((prev) =>
-        editingHandle ? prev : json.profile?.tiktokHandle || "@yourname",
+        editingHandle ? prev : json.profile?.tiktokHandle || "@aymenvoiceover",
       );
     } catch {
       // Ignore transient poll errors
@@ -287,6 +285,10 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
 
   const handleFireEvent = useCallback(
     async (payload: Record<string, unknown>, silent = false) => {
+      if (payload.eventType !== "effect") {
+        showToast("Viewer events are accepted only from your connected TikTok LIVE.");
+        return;
+      }
       try {
         const res = await fetch("/api/events", {
           method: "POST",
@@ -306,28 +308,6 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
     },
     [fetchDashboard, showToast],
   );
-
-  // Gentle Test Mode sample event flow
-  useEffect(() => {
-    if (!autoStreamSim || data?.profile?.connectionStatus !== "live") {
-      return;
-    }
-    const timer = setInterval(() => {
-      const samplePool: Array<Record<string, unknown>> = [
-        { eventType: "gift", giftId: "rose" },
-        { eventType: "like", likes: 35 },
-        { eventType: "join" },
-        {
-          eventType: "chat",
-          message: "This overlay setup looks so clean on TikTok LIVE Studio 🔥",
-        },
-        { eventType: "gift", giftId: "finger-heart" },
-      ];
-      const pick = samplePool[Math.floor(Math.random() * samplePool.length)];
-      handleFireEvent(pick, true);
-    }, 11000);
-    return () => clearInterval(timer);
-  }, [autoStreamSim, data?.profile?.connectionStatus, handleFireEvent]);
 
   const handleUpdateProfile = async (patch: Record<string, unknown>) => {
     const res = await fetch("/api/dashboard", {
@@ -394,21 +374,17 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
   const handleDeckAction = (keyId: string) => {
     playBroadcastSound(keyId === "music" ? "lion" : "gift");
     if (keyId === "live") {
-      const nextStatus =
-        data?.profile?.connectionStatus === "live" ? "test_mode" : "live";
-      handleUpdateProfile({ connectionStatus: nextStatus });
+      setActiveSection("live-room");
     } else if (keyId === "effects") {
       handleFireEvent({ eventType: "effect", effectKey: "confetti" });
     } else if (keyId === "games") {
       setActiveSection("games");
     } else if (keyId === "quiz") {
       setActiveSection("games");
-    } else if (keyId === "audience") {
-      handleFireEvent({ eventType: "join" });
-    } else if (keyId === "followers") {
-      handleFireEvent({ eventType: "follow" });
+    } else if (keyId === "audience" || keyId === "followers") {
+      setActiveSection("viewers");
     } else if (keyId === "music") {
-      handleFireEvent({ eventType: "gift", giftId: "lion" });
+      setActiveSection("music-player");
     } else if (keyId === "application") {
       window.open("/overlay/scene/tiktok-studio", "_blank");
     }
@@ -428,7 +404,7 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
   }
 
   const { profile, widgets, avatars, games, scenes, events, activeOverlays } = data;
-  const firstName = profile.displayName.split(" ")[0] || "Ava";
+  const firstName = profile.displayName.split(" ")[0] || "AyMen";
   const isLive = profile.connectionStatus === "live";
 
   // Sparkline viewer data matching reference curve
@@ -456,15 +432,9 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
             <OverlayLogo size={24} boxed showWordmark={sidebarExpanded} />
           </button>
 
-          {/* Status Pill: WAITING FOR LIVE / LIVE ON AIR */}
-          <button
-            type="button"
-            onClick={() =>
-              handleUpdateProfile({
-                connectionStatus: isLive ? "test_mode" : "live",
-              })
-            }
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black tracking-wide transition ${
+          {/* LIVE status is controlled only by authenticated TikTok ingestion. */}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black tracking-wide ${
               isLive
                 ? "bg-emerald-400 text-slate-950 shadow-[0_0_18px_rgba(52,211,153,0.45)]"
                 : "bg-amber-400 text-slate-950 shadow-[0_0_14px_rgba(251,191,36,0.3)]"
@@ -472,7 +442,7 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
           >
             <span className="h-1.5 w-1.5 rounded-full bg-slate-950" />
             {isLive ? tx("LIVE ON AIR") : tx("WAITING FOR LIVE")}
-          </button>
+          </span>
 
           <span
             title={tx("Real-time PostgreSQL & Overlay Sync Connected")}
@@ -495,31 +465,6 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
             <TikTokCoin size={15} />
             <span>{profile.coinsBalance}</span>
           </div>
-
-          {/* Timer / Auto-Sim Toggle */}
-          <button
-            type="button"
-            title={
-              autoStreamSim
-                ? "Auto Test Events Flowing (Click to pause)"
-                : "Start Auto Test Events"
-            }
-            onClick={() => {
-              setAutoStreamSim((v) => !v);
-              showToast(
-                !autoStreamSim
-                  ? "Test Mode auto-events enabled"
-                  : "Test Mode auto-events paused",
-              );
-            }}
-            className={`grid h-8 w-8 place-items-center rounded-full border transition ${
-              autoStreamSim
-                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
-                : "border-transparent text-muted-foreground hover:bg-secondary"
-            }`}
-          >
-            <Hourglass className="h-4 w-4" />
-          </button>
 
           {/* Notifications Bell with cyan '2' badge */}
           <div className="relative">
@@ -766,34 +711,16 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
                         <p className="mt-1 text-xs text-slate-300/85 sm:text-sm">
                           {isLive
                             ? `Connected to ${profile.tiktokHandle} — real-time events are streaming to OBS & TikTok LIVE Studio.`
-                            : "Test Mode is running — sample events are flowing to your overlays."}
+                            : "Waiting for TikTok LIVE — real events will appear when your broadcast starts."}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playBroadcastSound("lion");
-                          handleFireEvent({ eventType: "gift", giftId: "lion" });
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3.5 py-1.5 text-xs font-extrabold text-amber-300 hover:bg-amber-500/25"
-                      >
-                        🦁 {tx("Fire Test Lion")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateProfile({
-                            connectionStatus: isLive ? "test_mode" : "live",
-                          })
-                        }
-                        className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)]"
-                      >
-                        <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                        {isLive ? "LIVE ACTIVE" : "TEST MODE"}
-                      </button>
+                      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        <span className={`h-2 w-2 rounded-full ${isLive ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
+                        {isLive ? "LIVE ACTIVE" : "WAITING FOR LIVE"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -811,15 +738,12 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
                           </div>
                           <div>
                             <h2 className="text-base font-extrabold text-foreground">
-                              Latest LIVE
+                              Current LIVE Session
                             </h2>
                             <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                               <span className="inline-flex items-center gap-1">
                                 <Calendar className="h-3.5 w-3.5" />
-                                Thu 12 Nov 2026 &nbsp;09:14 – 11:30
-                              </span>
-                              <span className="inline-flex items-center gap-1">
-                                <Clock className="h-3.5 w-3.5" />2 h 15 min
+                                {isLive ? "Connected TikTok LIVE session" : "No active LIVE session"}
                               </span>
                             </div>
                           </div>
@@ -929,7 +853,7 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
                             TikTok LIVE Connection
                           </h2>
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            Enter your TikTok username — we connect your LIVE automatically, with sample data standing in until you go live.
+                            Enter your TikTok username. Tikley displays viewer activity only after the connected TikTok account starts a real LIVE.
                           </p>
                         </div>
                       </div>
@@ -993,28 +917,15 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
                               Reset stats
                             </button>
 
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleUpdateProfile({
-                                  connectionStatus:
-                                    profile.connectionStatus === "disconnected"
-                                      ? "test_mode"
-                                      : "disconnected",
-                                })
-                              }
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20"
-                            >
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-bold text-muted-foreground">
                               <Power className="h-3.5 w-3.5" />
-                              {profile.connectionStatus === "disconnected"
-                                ? "Reconnect"
-                                : "Disconnect"}
-                            </button>
+                              {profile.connectionStatus === "live" ? "Connected" : "Waiting for TikTok LIVE"}
+                            </span>
                           </div>
                         </div>
 
                         <p className="text-xs text-muted-foreground">
-                          {profile.tiktokHandle} isn&apos;t live yet — your overlays show sample data and switch to your LIVE automatically the moment you start streaming.
+                          {profile.tiktokHandle} is waiting for a real TikTok LIVE. Overlays remain clear until real events arrive.
                         </p>
 
                         <div className="flex items-center gap-2 rounded-xl border border-brand-cyan/15 bg-brand-cyan/[0.06] px-3.5 py-2.5 text-xs text-muted-foreground">
