@@ -12,7 +12,7 @@ MIGRATIONS = Path("src/db/d1-migrations")
 def table_columns(source: str, builder: str):
     result = {}
     pattern = re.compile(
-        rf"export const \w+ = {builder}Table\("([^"]+)", \{{"
+        rf'export const \w+ = {builder}Table\("([^"]+)", \{{'
     )
     for match in pattern.finditer(source):
         table = match.group(1)
