@@ -17,5 +17,13 @@
   "vars": {
     "NEXTJS_ENV": "production",
     "PG_POOL_MAX": "1"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tikley-staging",
+      "database_id": "e97edfe3-e70e-49c3-abba-29ac6cefd019",
+      "migrations_dir": "src/db/d1-migrations"
+    }
+  ]
 }
