@@ -738,15 +738,12 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
                           </div>
                           <div>
                             <h2 className="text-base font-extrabold text-foreground">
-                              Latest LIVE
+                              Current LIVE Session
                             </h2>
                             <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                               <span className="inline-flex items-center gap-1">
                                 <Calendar className="h-3.5 w-3.5" />
-                                Thu 12 Nov 2026 &nbsp;09:14 – 11:30
-                              </span>
-                              <span className="inline-flex items-center gap-1">
-                                <Clock className="h-3.5 w-3.5" />2 h 15 min
+                                {isLive ? "Connected TikTok LIVE session" : "No active LIVE session"}
                               </span>
                             </div>
                           </div>
