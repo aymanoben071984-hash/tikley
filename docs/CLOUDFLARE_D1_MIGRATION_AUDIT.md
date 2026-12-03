@@ -36,7 +36,7 @@ PostgreSQL migration `0007_prevent_avatar_preset_duplicates.sql` is authoritativ
 - Increment `likes_total` only for a newly inserted `live_events` row.
 - The old database had historical duplicate avatar rows; migration 0007 explicitly avoids destructive merging and a global unique index.
 
-The PostgreSQL implementation relies on an AFTER INSERT trigger plus `pg_advisory_xact_lock` and `FOR UPDATE`. D1 has neither that PostgreSQL trigger function nor those lock primitives. Reimplement this in a D1-native atomic batch / Durable Object design and test concurrent events before cutover. Do not add a unique username index until an exported backup has been inspected and duplicate reconciliation is approved.
+The D1 branch now includes `0002_live_like_aggregation.sql`, a SQLite AFTER INSERT trigger that mirrors the PostgreSQL trigger: it normalizes leading @ signs, selects the canonical row using the same pinned/oldest/id ordering, updates its display name/avatar/like total, or inserts one unpinned row if none exists. SQLite/D1 serializes writes, so the PostgreSQL advisory-lock primitive is not copied. The trigger runs as part of the event insert transaction. The behavior test now exercises this trigger rather than manually applying the avatar increment. Do not add a unique username index until an exported backup has been inspected and duplicate reconciliation is approved.
 
 ### 2. Event idempotency and session gating
 
@@ -44,7 +44,7 @@ The PostgreSQL implementation relies on an AFTER INSERT trigger plus `pg_advisor
 
 - Reject events for inactive or stale session IDs.
 - Treat duplicate source event IDs as successful no-ops.
-- Apply event row + counters + avatar totals atomically.
+- Apply event row + counters + avatar totals atomically; the new D1 like trigger covers avatar like totals when the event row is inserted.
 - Do not run post-commit gift effects or song-request enqueueing before the event transaction succeeds.
 
 ### 3. Session lifecycle and leaderboard semantics
