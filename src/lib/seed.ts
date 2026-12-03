@@ -1,19 +1,11 @@
 import { LOCK_SEED, db, withAdvisoryLock } from "@/db";
 import {
-  avatarPresets,
   gameConfigs,
   linkScenes,
-  liveEvents,
   streamerProfiles,
   widgetConfigs,
 } from "@/db/schema";
-import {
-  AVATAR_FRAMES,
-  DEFAULT_QUIZ_QUESTIONS,
-  FREE_GAMES_CATALOG,
-  NAME_ANIMATIONS,
-  REFERENCE_AVATARS,
-} from "@/lib/catalog";
+import { FREE_GAMES_CATALOG } from "@/lib/catalog";
 import { count } from "drizzle-orm";
 import { BREAKING_NEWS_DEFAULTS } from "@/lib/breakingNews";
 import { FLAG_HEARTS_DEFAULTS } from "@/lib/flagHearts";
@@ -101,30 +93,30 @@ async function runInitialSeed(): Promise<void> {
   }
 
   await db.insert(streamerProfiles).values({
-    displayName: "Ava Stone",
-    tiktokHandle: "@yourname",
-    avatarUrl: "/avatars/a1.png",
+    displayName: "🇹🇳 AyMen Ben 🇹🇳",
+    tiktokHandle: "@aymenvoiceover",
+    avatarUrl: "",
     avatarFrame: "ember-dragon",
-    bio: "Daily LIVE: games, music and chat with my community",
-    connectionStatus: "test_mode",
-    followersCount: 5453,
-    followingCount: 354,
-    likesCount: 31900,
-    videosCount: 79,
-    coinsBalance: 42,
-    sessionCoins: 663,
-    sessionPeakViewers: 76,
-    sessionAvgViewers: 33,
-    sessionNewFollowers: 14,
-    sessionLikes: 116900,
-    sessionGifts: 51,
-    proPlanLabel: "Pro · ends Oct 24",
+    bio: "TikTok LIVE creator",
+    connectionStatus: "waiting",
+    followersCount: 0,
+    followingCount: 0,
+    likesCount: 0,
+    videosCount: 0,
+    coinsBalance: 0,
+    sessionCoins: 0,
+    sessionPeakViewers: 0,
+    sessionAvgViewers: 0,
+    sessionNewFollowers: 0,
+    sessionLikes: 0,
+    sessionGifts: 0,
+    proPlanLabel: "",
     locale: "en",
     accentPreset: "cyan",
     canvasFormat: "9:16",
     ttsEnabled: true,
     soundAlertsEnabled: true,
-  });
+  });;
 
   await db
     .insert(widgetConfigs)
@@ -167,7 +159,7 @@ async function runInitialSeed(): Promise<void> {
         customSettings: {
           goalType: "coins",
           label: "Daily Coin Goal",
-          current: 663,
+          current: 0,
           target: 1000,
           vesselStyle: "goal-liquid-heart",
         },
@@ -324,10 +316,10 @@ async function runInitialSeed(): Promise<void> {
         soundEnabled: false,
         volume: 0,
         customSettings: {
-          tiktok: "@yourname",
-          instagram: "@avastone.live",
-          youtube: "@AvaStoneTV",
-          discord: "discord.gg/avastone",
+          tiktok: "@aymenvoiceover",
+          instagram: "",
+          youtube: "",
+          discord: "",
           noteText: "🎁 Top #1 Gifter picks the next game! Type !join in chat",
           waitingScreen: "none",
         },
@@ -335,157 +327,19 @@ async function runInitialSeed(): Promise<void> {
     ])
     .onConflictDoNothing();
 
-  await db.insert(avatarPresets).values(
-    REFERENCE_AVATARS.map((a, idx) => {
-      const frameObj =
-        AVATAR_FRAMES.find((f) => f.slug === a.defaultFrame) ?? AVATAR_FRAMES[0];
-      return {
-        displayName: a.name,
-        tiktokUsername: a.handle,
-        avatarUrl: a.url,
-        frameSlug: a.defaultFrame,
-        nameAnimation: NAME_ANIMATIONS[idx % NAME_ANIMATIONS.length],
-        particleFx: frameObj.hasSignatureFx ? a.defaultFrame : "sparkles",
-        role: a.role,
-        glowColor: frameObj.glow,
-        welcomeMessage: a.bio,
-        coinsTotal: a.defaultCoins,
-        likesTotal: (18 - idx) * 1450,
-        sharesTotal: 20 + (((idx + 1) * 37) % 140),
-        weeklyCoins: Math.round(a.defaultCoins * (0.55 + (((idx + 1) * 13) % 40) / 100)) + (((idx + 1) * 211) % 900),
-        allTimeCoins: a.defaultCoins * (4 + ((idx + 1) % 5)) + (((idx + 1) * 977) % 5000),
-        isPinned: idx < 8,
-      };
-    }),
-  );
-
   await db
     .insert(gameConfigs)
     .values(
-      FREE_GAMES_CATALOG.map((g) => {
-        let initialState: Record<string, unknown> = initialGameState(g.slug);
-        if (g.slug === "live-quiz") {
-          initialState = {
-            status: "active",
-            currentQuestionIndex: 0,
-            revealed: false,
-            questions: DEFAULT_QUIZ_QUESTIONS,
-            votes: { 0: 14, 1: 42, 2: 9, 3: 6 },
-            scores: [
-              { name: "Mira Lee", avatar: "/avatars/a2.png", frame: "sakura-fox", points: 320 },
-              { name: "Zeyad K", avatar: "/avatars/a3.png", frame: "stormfang-wolf", points: 280 },
-              { name: "Hoda K", avatar: "/avatars/a4.png", frame: "arcade-bunny", points: 210 },
-            ],
-          };
-        } else if (g.slug === "coin-battle") {
-          initialState = {
-            status: "active",
-            timeLeft: 75,
-            frozen: false,
-            contenders: [
-              { name: "Ava", handle: "@yourname", avatar: "/avatars/a1.png", frame: "ember-dragon", coins: 8420 },
-              { name: "Mira Lee", handle: "@mira_lee", avatar: "/avatars/a2.png", frame: "sakura-fox", coins: 6940 },
-              { name: "Zeyad K", handle: "@zeyad.gg", avatar: "/avatars/a3.png", frame: "stormfang-wolf", coins: 5210 },
-            ],
-          };
-        } else if (g.slug === "team-battle") {
-          initialState = {
-            status: "active",
-            redName: "Ember Dragons",
-            blueName: "Cyber Wolves",
-            redScore: 1420,
-            blueScore: 1180,
-          };
-        } else if (g.slug === "lucky-wheel") {
-          initialState = {
-            status: "idle",
-            rotation: 0,
-            winnerSlice: "VIP Frame Shoutout",
-            slices: [
-              "VIP Frame Shoutout",
-              "Choose Next Song",
-              "20x Squat Challenge",
-              "Mod Badge for LIVE",
-              "Mystery Gift Box",
-              "Double Quiz Points",
-              "Follow Back!",
-              "Spin Again x2",
-            ],
-          };
-        } else if (g.slug === "avatar-race") {
-          initialState = {
-            status: "active",
-            winner: null,
-            racers: [
-              { name: "Mira Lee", avatar: "/avatars/a2.png", frame: "sakura-fox", progress: 68 },
-              { name: "Zeyad K", avatar: "/avatars/a3.png", frame: "stormfang-wolf", progress: 74 },
-              { name: "Hoda K", avatar: "/avatars/a4.png", frame: "arcade-bunny", progress: 59 },
-              { name: "Kairos", avatar: "/avatars/a5.png", frame: "volt-fox", progress: 81 },
-            ],
-          };
-        } else if (g.slug === "word-scramble") {
-          initialState = {
-            status: "active",
-            word: "STREAMER",
-            scrambled: "R M E A T S R E",
-            hint: "Someone broadcasting live to their community",
-            solvedBy: null,
-          };
-        } else if (g.slug === "boss-raid") {
-          initialState = {
-            status: "active",
-            bossName: "Obsidian Ember Dragon",
-            hp: 6450,
-            maxHp: 10000,
-            mvp: "LeoFlame",
-          };
-        } else if (g.slug === "neon-dance-floor") {
-          initialState = {
-            status: "active",
-            bpm: 128,
-            vibe: "Cyber Synthwave",
-          };
-        } else if (g.slug === "gift-plinko") {
-          initialState = {
-            status: "active",
-            lastMultiplier: "5x",
-            lastWinner: "MaxVolt",
-            jackpotPool: 2450,
-          };
-        } else if (g.slug === "emoji-royale") {
-          initialState = {
-            status: "active",
-            champion: "Tariq99",
-            aliveCount: 6,
-          };
-        } else if (g.slug === "chat-tic-tac-toe") {
-          initialState = {
-            status: "active",
-            board: ["X", "O", "", "", "X", "", "", "", "O"],
-            turn: "X",
-            winner: null,
-          };
-        } else if (g.slug === "hot-potato") {
-          initialState = {
-            status: "active",
-            holder: "Kairos",
-            holderAvatar: "/avatars/a5.png",
-            holderFrame: "volt-fox",
-            fuseSec: 12,
-          };
-        }
-
-        return {
-          gameSlug: g.slug,
-          title: g.title,
-          category: g.category,
-          isFree: true,
-          enabled: true,
-          cardTheme: "cyber-cyan",
-          roundDurationSec: 60,
-          stateJson: initialState,
-        };
-      }),
+      FREE_GAMES_CATALOG.map((g) => ({
+        gameSlug: g.slug,
+        title: g.title,
+        category: g.category,
+        isFree: true,
+        enabled: true,
+        cardTheme: "cyber-cyan",
+        roundDurationSec: 60,
+        stateJson: initialGameState(g.slug),
+      })),
     )
     .onConflictDoNothing();
 
@@ -623,72 +477,5 @@ async function runInitialSeed(): Promise<void> {
     ])
     .onConflictDoNothing();
 
-  await db.insert(liveEvents).values([
-    {
-      eventType: "gift",
-      username: "@mira_lee",
-      displayName: "Mira Lee",
-      avatarUrl: "/avatars/a2.png",
-      avatarFrame: "sakura-fox",
-      giftId: "tiktok",
-      giftName: "TikTok",
-      giftIcon: "/assets/gifts/tiktok.png",
-      coins: 10,
-      likes: 0,
-      message: "Sent TikTok x10!",
-    },
-    {
-      eventType: "join",
-      username: "@zeyad.gg",
-      displayName: "Zeyad K",
-      avatarUrl: "/avatars/a3.png",
-      avatarFrame: "stormfang-wolf",
-      coins: 0,
-      likes: 0,
-      message: "VIP entered the LIVE!",
-    },
-    {
-      eventType: "chat",
-      username: "@hoda.k",
-      displayName: "Hoda K",
-      avatarUrl: "/avatars/a4.png",
-      avatarFrame: "arcade-bunny",
-      coins: 0,
-      likes: 0,
-      message: "B! Definitely Saturn 🪐 let's gooo Ava!!",
-    },
-    {
-      eventType: "follow",
-      username: "@kairos_live",
-      displayName: "Kairos",
-      avatarUrl: "/avatars/a5.png",
-      avatarFrame: "volt-fox",
-      coins: 0,
-      likes: 0,
-      message: "followed the LIVE!",
-    },
-    {
-      eventType: "gift",
-      username: "@leoflame",
-      displayName: "LeoFlame",
-      avatarUrl: "/avatars/a11.png",
-      avatarFrame: "ember-koi",
-      giftId: "finger-heart",
-      giftName: "Finger Heart",
-      giftIcon: "/assets/gifts/finger-heart.png",
-      coins: 25,
-      likes: 0,
-      message: "Sent Finger Heart x5!",
-    },
-    {
-      eventType: "chat",
-      username: "@luna.vibe",
-      displayName: "Luna Vibe",
-      avatarUrl: "/avatars/a6.png",
-      avatarFrame: "moonpaw-cat",
-      coins: 0,
-      likes: 0,
-      message: "Love the new Ember Dragon podium overlay 🔥🐉",
-    },
-  ]);
+
 }
