@@ -13,6 +13,7 @@ const ACTIONS:Record<string,string[]> = {
   "abyss":["left","right"], "pearl-dive":["dive","surface"], "dragon-treasure":["collect"],
   "lucky-number":["spin"], "cup-maze":["up","left","down","right"],
 };
+const CATEGORY_LABEL:Record<string,string> = {Competitive:"تنافسية",Party:"ترفيهية",Puzzle:"ألغاز",Survival:"بقاء"};
 const ACTION_LABEL:Record<string,string> = {blue:"اسحب للأزرق",red:"اسحب للأحمر",roll:"ارمِ النرد",boost:"تعزيز السرعة",left:"يسار",right:"يمين",dive:"غوص",surface:"اصعد وأودع اللآلئ",collect:"اجمع الذهب",spin:"دوّر البكرات",up:"أعلى",down:"أسفل"};
 const ORIGINAL_ARTWORK:Record<string,string> = {
   "tug-of-war":"tug-of-war","luck-island":"luck-island","formula-one":"formula-one",
@@ -66,7 +67,7 @@ export function InteractiveGamesStudio({ overlayKey }:Props) {
           {hovered===g.id&&<Image src={`/q-live/media/motion/${ORIGINAL_ARTWORK[g.id]}.gif`} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" unoptimized className="object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
         </div>
-        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-black tracking-widest" style={{color:g.color}}>{g.genre}</span><span className="rounded-full bg-secondary px-2 py-1 text-[10px] text-muted-foreground">{g.category}</span></div>
+        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-black tracking-widest" style={{color:g.color}}>{g.genre}</span><span className="rounded-full bg-secondary px-2 py-1 text-[10px] text-muted-foreground">{CATEGORY_LABEL[g.category]??g.category}</span></div>
         <h2 className="mt-3 text-lg font-black text-foreground">{g.title}</h2><p className="mt-1 min-h-10 text-xs leading-relaxed text-muted-foreground">{g.description}</p>
         <div className="mt-3 border-t border-border pt-3 text-[11px] font-bold text-cyan-500">طريقة المشاركة: {g.command}</div>
       </button>)}
