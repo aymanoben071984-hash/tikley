@@ -39,7 +39,7 @@ export const GAME_SETTING_DEFINITIONS: Record<string, SettingDefinition[]> = {
     { key: "moveLimit", label: "عدد النقلات الأقصى", help: "عدد النقلات قبل إعلان التعادل تلقائياً.", min: 5, max: 9, unit: " نقلات" },
   ],
   cups: [
-    { key: "attempts", label: "عدد المحاولات", help: "عدد فرص العثور على اللؤلؤة.", min: 1, max: 5 },
+    { key: "attempts", label: "عدد المحاولات", help: "عدد فرص الخطأ المتاحة قبل انتهاء الجولة.", min: 1, max: 5 },
   ],
   wall: [
     { key: "groupCount", label: "عدد المجموعات", help: "عدد مجموعات الكلمات المطلوب اكتشافها.", min: 2, max: 4 },
