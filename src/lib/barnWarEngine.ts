@@ -101,7 +101,7 @@ export function advanceBarnWar(state: BarnWarState, startedAt: number, endsAt: n
     next.chickens.push({ number: nextChickenNumber(next.chickens), team: null, carrier: null, golden: true, deliverAt: null });
     next.goldenSpawned = true;
   }
-  if (remaining > 30_000 && now - next.lastSpawnAt >= 4_000 && next.chickens.filter((c) => !c.carrier).length < 10) {
+  if (remaining > 30_000 && now - next.lastSpawnAt >= 4_000 && next.chickens.filter((c) => c.team === null && !c.carrier).length < 10) {
     next.chickens.push({ number: nextChickenNumber(next.chickens), team: null, carrier: null, golden: false, deliverAt: null });
     next.lastSpawnAt = now;
   }
@@ -128,7 +128,9 @@ export function moveBarnWar(
   if (now < player.cooldownUntil) return { state: next, message: "انتظر انتهاء عقوبة الجلوس." };
   if (action.startsWith("number:")) {
     const number = Number(action.slice(7));
-    const chicken = next.chickens.find((item) => item.number === number && !item.carrier && item.team === null);
+    const numberedChicken = next.chickens.find((item) => item.number === number);
+    if (numberedChicken?.carrier) return { state: next, message: "سبقك لاعب آخر إلى هذه الدجاجة؛ لا توجد عقوبة." };
+    const chicken = numberedChicken?.team === null ? numberedChicken : undefined;
     if (!chicken) {
       player.cooldownUntil = now + 3_000;
       return { state: next, message: "رقم غير موجود! " + name + " يجلس 3 ثوانٍ." };
@@ -145,6 +147,7 @@ export function moveBarnWar(
     if (player.carrying !== null) return { state: next, message: "أوصل الدجاجة التي تحملها أولاً." };
     const chicken = next.chickens.find((item) => item.team === targetTeam && !item.carrier);
     if (!chicken) return { state: next, message: "لا توجد دجاجة متاحة في الحظيرة " + targetTeam + "." };
+    next.scores[targetTeam] = Math.max(0, (next.scores[targetTeam] ?? 0) - 1);
     chicken.team = null;
     chicken.carrier = name;
     chicken.deliverAt = now + 2_600;
