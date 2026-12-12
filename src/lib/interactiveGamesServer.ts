@@ -42,6 +42,11 @@ export async function advanceLiveGameRound(overlayKey?: string) {
       .where(whereRound).orderBy(desc(interactiveGameRounds.createdAt)).limit(1).for("update");
     if (!round) return { round: null, live: profile?.connectionStatus === "live" };
     let state = round.stateJson as unknown as InteractiveRoundState;
+    if (round.endedAt && state.status === "playing") {
+      state = { ...state, status: "finished", winner: "Round closed", message: "This round was closed when another game started." };
+      await tx.update(interactiveGameRounds).set({ stateJson: state as unknown as Record<string, unknown>, updatedAt: new Date() }).where(eq(interactiveGameRounds.id, round.id));
+      return { round: { ...round, stateJson: state }, live: profile?.connectionStatus === "live" };
+    }
     if (!profile || profile.connectionStatus !== "live" || profile.liveSessionId !== round.liveSessionId) {
       state = { ...checkInteractiveTime(state), status: "finished", winner: "LIVE ended", message: "This game ended because the TikTok LIVE session is no longer active." };
       await tx.update(interactiveGameRounds).set({ stateJson: state as unknown as Record<string, unknown>, endedAt: new Date(), updatedAt: new Date() }).where(eq(interactiveGameRounds.id, round.id));
