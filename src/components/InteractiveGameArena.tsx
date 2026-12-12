@@ -35,7 +35,7 @@ export function InteractiveGameArena({ state:s, readOnly=false, onMove, busy=fal
     </>}
     {s.gameId==="dragon-treasure"&&<>
       <div className={"qlive-dragon-status "+(awake?"awake":"")}>{awake?<Eye size={27}/>:<Moon size={27}/>}<div><small>حالة التنين</small><strong>{awake?"استيقظ! توقّف عن الحركة":"نائم — اجمع الذهب"}</strong></div></div>
-      <div className="qlive-goal-meter"><span style={{width:Math.min(100,s.score/25*100)+"%"}}/></div><div className="qlive-goal-label"><Coins size={14}/>{s.score} / 25 gold</div>
+      <div className="qlive-goal-meter"><span style={{width:Math.min(100,s.score/25*100)+"%"}}/></div><div className="qlive-goal-label"><Coins size={14}/>{s.score} / 25 قطعة ذهبية</div>
     </>}
     {s.gameId==="luck-island"&&<>
       <div className="qlive-island-board">{Array.from({length:24},(_,i)=><div key={i} className={"qlive-island-cell "+(s.step===i+1?"current ":"")+(s.step>i+1?"passed":"")}>{s.step===i+1?<UserRound size={15}/>:i===23?<Crown size={15}/>:i%6===5?<Gem size={14}/>:i+1}</div>)}</div>
@@ -62,7 +62,7 @@ export function InteractiveGameArena({ state:s, readOnly=false, onMove, busy=fal
     {s.gameId==="wall"&&<div className="qlive-word-grid">{s.board.map((n,i)=><button type="button" key={i} className={(s.selected.includes(i)?"selected ":"")+(s.matched.includes(i)?"matched":"")} disabled={disabled||s.matched.includes(i)} onClick={()=>act("pick",i)}>{WORD_WALL[n]}</button>)}</div>}
     {s.gameId==="cup-maze"&&<>
       <div className="qlive-maze-layout"><div className="qlive-maze-grid">{MAZE_WALLS.map((wall,i)=><div key={i} className={wall?"hedge":""}>{i===4?<Crown size={18}/>:s.step===i?<span className="qlive-maze-player"/>:wall?<TreePine size={17}/>:null}</div>)}</div>
-      <div className="qlive-direction-pad">{[{a:"up",I:ArrowUp},{a:"left",I:ArrowLeft},{a:"down",I:ArrowDown},{a:"right",I:ArrowRight}].map(({a,I})=><button type="button" key={a} aria-label={"تحرّك "+({up:"للأعلى",down:"للأسفل",left:"لليسار",right:"لليمين"}[a]??a)} className={"direction-"+a} disabled={disabled} onClick={()=>act(a)}><I size={18}/></button>)}</div></div>
+      <div className="qlive-direction-pad">{[{a:"up",I:ArrowUp},{a:"left",I:ArrowLeft},{a:"down",I:ArrowDown},{a:"right",I:ArrowRight}].map(({a,I})=><button type="button" key={a} aria-label={"تحرّك "+(a==="up"?"للأعلى":a==="down"?"للأسفل":a==="left"?"لليسار":"لليمين")} className={"direction-"+a} disabled={disabled} onClick={()=>act(a)}><I size={18}/></button>)}</div></div>
     </>}
   </div>;
 }
