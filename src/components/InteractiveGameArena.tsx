@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { MAZE_WALLS, WORD_WALL, dragonAwake, type InteractiveRoundState } from "@/lib/interactiveGamesEngine";
+import { BarnWarArena } from "@/components/BarnWarArena";
 
 const SYMBOLS = [Diamond, Star, Heart, Leaf];
 
@@ -28,6 +29,7 @@ export function InteractiveGameArena({ state:s, readOnly=false, onMove, busy=fal
   const disabled=readOnly||busy||s.status==="finished";
   const act=(action:string,cell?:number)=>{if(!disabled)onMove?.(action,cell);};
   const awake=dragonAwake(s,now);
+  if(s.gameId==="barn-war"&&s.barnWar) return <BarnWarArena state={s.barnWar}/>;
   return <div dir="rtl" lang="ar" className={"qlive-arena qlive-arena-"+s.gameId}>
     {s.gameId==="tug-of-war"&&<>
       <div className="qlive-tug-art"><img src="/q-live/media/artwork/tug-of-war.webp" alt="رسم لعبة شد الحبل"/><span className="qlive-team blue">◆ الفريق الأزرق</span><span className="qlive-team red">◆ الفريق الأحمر</span><strong>{s.value===50?"تعادل في القوة":s.value<50?"الفريق الأزرق متقدم":"الفريق الأحمر متقدم"}</strong></div>
