@@ -179,18 +179,24 @@ export function barnWarActionFromChat(state: BarnWarState, message: string): str
   return null;
 }
 
-export function applyBarnWarGift(state: BarnWarState, username: string, coins: number, now = Date.now()): { state: BarnWarState; message: string } {
+export function applyBarnWarGift(state: BarnWarState, username: string, coins: number, giftId = "unknown", now = Date.now()): { state: BarnWarState; message: string } {
   const next: BarnWarState = structuredClone(state);
   if (!next.settings.giftsEnabled) return { state: next, message: "الهدايا معطلة في إعدادات الجولة." };
   const player = next.players[username];
   if (!player) return { state: next, message: "يجب الانضمام إلى فريق قبل احتساب هديتك في اللعبة." };
-  const playerKey = username.toLowerCase();
+  const playerKey = "player:" + username.toLowerCase();
   const teamKey = "team:" + player.team;
-  if (now - (next.lastGiftAt[playerKey] ?? 0) < 5_000 || now - (next.lastGiftAt[teamKey] ?? 0) < 5_000) {
+  const giftKey = String(giftId || "unknown");
+  const playerGiftKey = "gift:" + giftKey + ":player:" + username.toLowerCase();
+  const teamGiftKey = "gift:" + giftKey + ":team:" + player.team;
+  if (now - (next.lastGiftAt[playerKey] ?? 0) < 5_000 || now - (next.lastGiftAt[teamKey] ?? 0) < 5_000 ||
+      now - (next.lastGiftAt[playerGiftKey] ?? 0) < 5_000 || now - (next.lastGiftAt[teamGiftKey] ?? 0) < 5_000) {
     return { state: next, message: "هدية هذا اللاعب أو فريقه ما زالت ضمن فترة الانتظار." };
   }
   next.lastGiftAt[playerKey] = now;
   next.lastGiftAt[teamKey] = now;
+  next.lastGiftAt[playerGiftKey] = now;
+  next.lastGiftAt[teamGiftKey] = now;
   // The actual TikTok gift is preserved as an event; no gift-specific power is invented without Q Live's mapping.
   return { state: next, message: "تم تسجيل الهدية من بث LIVE وتطبيق فاصل منع التكرار." };
 }
