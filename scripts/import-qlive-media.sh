@@ -66,6 +66,6 @@ for (const folder of ['artwork','covers/jpeg','covers/png','motion','brand']) {
     files.push({path:'/'+file.replaceAll('\\\\','/'),bytes:stat.size,sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')});
   }
 }
-fs.writeFileSync(path.join(root,'manifest.json'), JSON.stringify({source:'Q Live supplied media release',assets:files},null,2)+'\\n');
+fs.writeFileSync(path.join(root,'manifest.json'), JSON.stringify({source:'Q Live supplied media release',assets:files},null,2)+'\n');
 console.log('Imported and hashed',files.length,'Q Live original game assets.');
 NODE
