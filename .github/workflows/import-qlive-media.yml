@@ -5,7 +5,7 @@ on:
     paths:
       - .github/workflows/import-qlive-media.yml
       - scripts/import-qlive-media.sh
-  workflow_dispatch:
+  workflow_dispatch: # manual rerun is also supported
 permissions:
   contents: write
 jobs:
