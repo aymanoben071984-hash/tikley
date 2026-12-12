@@ -105,6 +105,6 @@ export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;
   const pick=text.match(/^pick\s+(\d{1,2})$/);
   if(pick&&allowed.includes("pick")){action="pick";cell=Number(pick[1])-1;}
   if(!action){if(event.eventType==="chat")return null;const defaults:Record<string,string>={"tug-of-war":event.id%2?"blue":"red","luck-island":"roll","formula-one":"boost","matching":"pick","abyss":event.id%2?"left":"right","pearl-dive":"dive","dragon-treasure":"collect","lucky-number":"spin","xo":"pick","cups":"pick","wall":"pick","cup-maze":["up","right","down","left"][event.id%4]};action=defaults[state.gameId];if(!action)return null;if(action==="pick"){const size=state.gameId==="matching"||state.gameId==="wall"?state.board.length:state.gameId==="xo"?9:state.gameId==="cups"?3:12;cell=event.id%size;}}
-  if(action==="pick"&&cell===undefined){const size=state.gameId==="matching"?8:state.gameId==="xo"?9:state.gameId==="cups"?3:12;cell=event.id%size;}
+  if(action==="pick"&&cell===undefined){const size=state.gameId==="matching"||state.gameId==="wall"?state.board.length:state.gameId==="xo"?9:state.gameId==="cups"?3:12;cell=event.id%size;}
   return action?{action,cell}:null;
 }
