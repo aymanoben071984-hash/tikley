@@ -92,7 +92,6 @@ export function advanceBarnWar(state: BarnWarState, startedAt: number, endsAt: n
       }
       chicken.carrier = null;
       chicken.deliverAt = null;
-      chicken.golden = false;
     }
   }
   const remaining = endsAt - now;
@@ -113,6 +112,7 @@ export function moveBarnWar(
   action: string,
   playerName: string,
   now = Date.now(),
+  endsAt = Number.POSITIVE_INFINITY,
 ): { state: BarnWarState; message: string } {
   const next: BarnWarState = structuredClone(state);
   const name = playerName.replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 32) || "مشاهد";
@@ -121,12 +121,14 @@ export function moveBarnWar(
     const team = action.slice(5).toUpperCase();
     if (!next.teams.includes(team)) return { state: next, message: "هذا الفريق غير متاح." };
     if (!player && Object.keys(next.players).length >= next.settings.maxPlayers) return { state: next, message: "اكتمل الحد الأقصى للاعبين (200)." };
+    if (player) return { state: next, message: player.team === team ? "أنت منضم بالفعل إلى الفريق " + team + "." : "لا يمكنك تغيير فريقك بعد الانضمام." };
     next.players[name] = { team, carrying: null, cooldownUntil: 0, joinedAt: now };
     return { state: next, message: name + " انضم إلى الفريق " + team + "." };
   }
   if (!player) return { state: next, message: "اكتب كلمة انضمام أحد الفرق أولاً." };
   if (now < player.cooldownUntil) return { state: next, message: "انتظر انتهاء عقوبة الجلوس." };
   if (action.startsWith("number:")) {
+    if (endsAt - now <= 30_000) return { state: next, message: "أُغلق القن؛ السرقة فقط في آخر 30 ثانية." };
     const number = Number(action.slice(7));
     const numberedChicken = next.chickens.find((item) => item.number === number);
     if (numberedChicken?.carrier) return { state: next, message: "سبقك لاعب آخر إلى هذه الدجاجة؛ لا توجد عقوبة." };
@@ -147,7 +149,7 @@ export function moveBarnWar(
     if (player.carrying !== null) return { state: next, message: "أوصل الدجاجة التي تحملها أولاً." };
     const chicken = next.chickens.find((item) => item.team === targetTeam && !item.carrier);
     if (!chicken) return { state: next, message: "لا توجد دجاجة متاحة في الحظيرة " + targetTeam + "." };
-    next.scores[targetTeam] = Math.max(0, (next.scores[targetTeam] ?? 0) - 1);
+    next.scores[targetTeam] = Math.max(0, (next.scores[targetTeam] ?? 0) - (chicken.golden ? 5 : 1));
     chicken.team = null;
     chicken.carrier = name;
     chicken.deliverAt = now + 2_600;
