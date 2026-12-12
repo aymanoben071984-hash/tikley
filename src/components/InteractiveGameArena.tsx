@@ -39,7 +39,7 @@ export function InteractiveGameArena({ state:s, readOnly=false, onMove, busy=fal
     </>}
     {s.gameId==="luck-island"&&<>
       <div className="qlive-island-board">{Array.from({length:24},(_,i)=><div key={i} className={"qlive-island-cell "+(s.step===i+1?"current ":"")+(s.step>i+1?"passed":"")}>{s.step===i+1?<UserRound size={15}/>:i===23?<Crown size={15}/>:i%6===5?<Gem size={14}/>:i+1}</div>)}</div>
-      <div className="qlive-goal-label"><Dices size={14}/>{s.value?" Last roll: "+s.value:" Roll the dice to begin"}</div>
+      <div className="qlive-goal-label"><Dices size={14}/>{s.value?" آخر رمية: "+s.value:" ارمِ النرد للبدء"}</div>
     </>}
     {s.gameId==="formula-one"&&<>
       <div className="qlive-circuit-heading"><Zap size={13}/> سباق الجائزة الكبرى <b>اللفة 1 / 1</b></div>
@@ -47,7 +47,7 @@ export function InteractiveGameArena({ state:s, readOnly=false, onMove, busy=fal
     </>}
     {s.gameId==="matching"&&<div className="qlive-memory-grid">{s.board.map((n,i)=>{const face=s.selected.includes(i)||s.matched.includes(i);const Icon=SYMBOLS[n];return <button type="button" key={i} aria-label={"اقلب البطاقة "+(i+1)} className={"qlive-memory-card "+(face?"flipped ":"")+(s.matched.includes(i)?"matched":"")} disabled={disabled||s.matched.includes(i)} onClick={()=>act("pick",i)}>{face?<Icon size={25}/>:<span>{i+1}</span>}</button>;})}</div>}
     {s.gameId==="abyss"&&<>
-      <div className="qlive-bridge-view">{Array.from({length:5},(_,i)=><div key={i} className={"qlive-bridge-step "+(s.step===i?"next":"")}><i className={i<s.step&&s.board[i]===0?"safe":""}/><i className={i<s.step&&s.board[i]===1?"safe":""}/><small>{i+1}</small></div>)}</div><strong className="qlive-arena-caption">Crossing {Math.min(s.step+1,5)} of 5</strong>
+      <div className="qlive-bridge-view">{Array.from({length:5},(_,i)=><div key={i} className={"qlive-bridge-step "+(s.step===i?"next":"")}><i className={i<s.step&&s.board[i]===0?"safe":""}/><i className={i<s.step&&s.board[i]===1?"safe":""}/><small>{i+1}</small></div>)}</div><strong className="qlive-arena-caption">عبور المنصة {Math.min(s.step+1,5)} من 5</strong>
     </>}
     {s.gameId==="pearl-dive"&&<>
       <div className="qlive-dive-info"><Shell size={39}/><strong>{s.step}<small> لؤلؤة معك</small></strong></div><div className="qlive-goal-meter ocean"><span style={{width:s.value+"%"}}/></div><div className="qlive-goal-label"><Waves size={14}/> الأكسجين {s.value}% · تم إيداع {s.score} / 12</div><div className="qlive-bubbles"><i/><i/><i/><i/><i/></div>
