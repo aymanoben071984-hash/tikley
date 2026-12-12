@@ -64,8 +64,8 @@ export async function advanceLiveGameRound(overlayKey?: string) {
       cursor = event.id;
       if (!LIVE_EVENT_TYPES.includes(event.eventType)) continue;
       const mapped = actionForLiveEvent(state, {
-        id: event.id, eventType: event.eventType, username: event.username,
-        message: event.message, coins: event.coins, likes: event.likes,
+        id: event.id, eventType: event.eventType, username: event.username, displayName: event.displayName,
+        message: event.message, coins: event.coins, likes: event.likes, giftId: event.giftId, giftName: event.giftName,
       });
       if (!mapped) continue;
       try { state = moveInteractiveGame(state, mapped.action, mapped.cell ?? -1, event.displayName || event.username); }
