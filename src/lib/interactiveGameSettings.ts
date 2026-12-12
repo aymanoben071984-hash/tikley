@@ -6,7 +6,6 @@ type SettingDefinition = { key: string; label: string; help: string; min: number
 export const GAME_SETTING_DEFINITIONS: Record<string, SettingDefinition[]> = {
   "tug-of-war": [
     { key: "pullPower", label: "قوة السحب", help: "مقدار تقدم الحبل مع كل مشاركة.", min: 3, max: 15, unit: " نقاط" },
-    { key: "finishPercent", label: "مسافة الفوز", help: "المسافة التي يجب أن يصل إليها الحبل لحسم الجولة.", min: 70, max: 100, unit: "%" },
   ],
   "luck-island": [
     { key: "diceSides", label: "عدد أوجه النرد", help: "عدد الاحتمالات في كل رمية.", min: 4, max: 8, step: 2 },
@@ -40,21 +39,18 @@ export const GAME_SETTING_DEFINITIONS: Record<string, SettingDefinition[]> = {
     { key: "moveLimit", label: "عدد النقلات الأقصى", help: "عدد النقلات قبل إعلان التعادل تلقائياً.", min: 5, max: 9, unit: " نقلات" },
   ],
   cups: [
-    { key: "shuffleCount", label: "عدد مرات الخلط", help: "عدد تبديلات الكؤوس قبل الاختيار.", min: 2, max: 12 },
     { key: "attempts", label: "عدد المحاولات", help: "عدد فرص العثور على اللؤلؤة.", min: 1, max: 5 },
   ],
   wall: [
     { key: "groupCount", label: "عدد المجموعات", help: "عدد مجموعات الكلمات المطلوب اكتشافها.", min: 2, max: 4 },
-    { key: "mistakesAllowed", label: "الأخطاء المسموحة", help: "عدد الاختيارات الخاطئة قبل انتهاء اللغز.", min: 1, max: 6 },
   ],
   "cup-maze": [
-    { key: "mazeSize", label: "حجم المتاهة", help: "عدد الخانات على طول ضلع المتاهة.", min: 5, max: 9, step: 2 },
     { key: "moveLimit", label: "حد الحركات", help: "أقصى عدد حركات للوصول إلى التاج.", min: 15, max: 60, unit: " حركة" },
   ],
 };
 
 export const DEFAULT_GAME_SETTINGS: Record<string, GameSettings> = {
-  "tug-of-war": { pullPower: 7, finishPercent: 100 },
+  "tug-of-war": { pullPower: 7 },
   "luck-island": { diceSides: 6, finishTile: 24 },
   "formula-one": { boostPower: 16, finishDistance: 100 },
   matching: { pairs: 4, mismatchPenalty: 0 },
@@ -63,9 +59,9 @@ export const DEFAULT_GAME_SETTINGS: Record<string, GameSettings> = {
   "dragon-treasure": { goldTarget: 25, lives: 3 },
   "lucky-number": { targetScore: 20, luckyBonus: 7 },
   xo: { moveLimit: 9 },
-  cups: { shuffleCount: 6, attempts: 3 },
-  wall: { groupCount: 3, mistakesAllowed: 3 },
-  "cup-maze": { mazeSize: 5, moveLimit: 25 },
+  cups: { attempts: 3 },
+  wall: { groupCount: 3 },
+  "cup-maze": { moveLimit: 25 },
 };
 
 export function normalizeGameSettings(gameId: string, input?: GameSettings): GameSettings {
