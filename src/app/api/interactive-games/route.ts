@@ -39,7 +39,8 @@ export async function POST(request: Request) {
       if (!Number.isFinite(duration) || duration < 30 || duration > 600) return NextResponse.json({ error: "Duration must be between 30 and 600 seconds." }, { status: 400 });
       const barnWarSettings = gameSlug === "barn-war" && body.barnWarSettings && typeof body.barnWarSettings === "object" ? body.barnWarSettings as import("@/lib/barnWarEngine").BarnWarSettings : undefined;
       if (gameSlug === "barn-war" && (![120, 180, 240, 300].includes(duration))) return NextResponse.json({ error: "Barn War duration must be 2–5 minutes." }, { status: 400 });
-      const round = await createLiveGameRound(gameSlug, duration, barnWarSettings);
+      const gameSettings = body.gameSettings && typeof body.gameSettings === "object" ? body.gameSettings as import("@/lib/interactiveGameSettings").GameSettings : undefined;
+      const round = await createLiveGameRound(gameSlug, duration, barnWarSettings, gameSettings);
       return NextResponse.json({ round, overlayUrl: "/interactive-games/overlay/" + round.overlayKey });
     }
     if (action === "settings") {
