@@ -28,6 +28,14 @@ export function createInteractiveRound(gameId: string, durationSec=120, barnWarS
   return s;
 }
 export function checkInteractiveTime(input:InteractiveRoundState,now=Date.now()):InteractiveRoundState {
+  if(input.gameId==="barn-war"&&input.barnWar&&input.status==="playing"){
+    const barnWar=advanceBarnWar(input.barnWar,input.startedAt,input.endsAt,now);
+    const scores={...barnWar.scores};
+    const leader=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
+    const updated={...input,barnWar,players:scores};
+    if(now>=input.endsAt)return {...updated,status:"finished",winner:leader?.[0]??"لا يوجد فائز",message:leader?"انتهت الجولة! فاز الفريق "+leader[0]+" برصيد "+leader[1]+" نقطة.":"انتهى الوقت."};
+    return updated;
+  }
   if(input.status==="playing"&&now>=input.endsAt){const leader=Object.entries(input.players).sort((a,b)=>b[1]-a[1])[0];return {...input,status:"finished",winner:leader?.[0]??"انتهى الوقت",message:leader?("انتهى الوقت! تصدّر "+leader[0]+" برصيد "+leader[1]+" نقطة."):"انتهى الوقت! ابدأ جولة جديدة."};}
   if(input.gameId==="formula-one"&&input.status==="playing"&&now-input.startedAt>=60000)return {...input,status:"finished",winner:"سيارة الإيقاع",message:"وصلت سيارة الإيقاع إلى خط النهاية."};
   return input;
@@ -40,6 +48,19 @@ export function moveInteractiveGame(input:InteractiveRoundState,action:string,ce
   const win=(message:string)=>{s.status="finished";s.winner=name;s.message=message;};
   const requireCell=(length:number)=>{if(!Number.isInteger(cell)||cell<0||cell>=length)throw new Error("اختر خانة صحيحة من اللوحة.");};
   switch(s.gameId){
+    case "barn-war": {
+      if(!s.barnWar) throw new Error("إعدادات حرب الحظائر غير متاحة.");
+      if(action.startsWith("__barn-war-gift:")){
+        s.barnWar=JSON.parse(action.slice("__barn-war-gift:".length)) as BarnWarState;
+        s.message="تم استقبال هدية LIVE وتطبيق فترة منع التكرار.";
+        break;
+      }
+      const result=moveBarnWar(s.barnWar,action,name);
+      s.barnWar=result.state;
+      s.players={...s.barnWar.scores};
+      s.message=result.message;
+      break;
+    }
     case "tug-of-war": if(action!=="blue"&&action!=="red")throw new Error("اختر الفريق الأزرق أو الأحمر.");s.value=Math.max(0,Math.min(100,s.value+(action==="blue"?-7:7)));add(1);s.message=name+" سحب الحبل لصالح الفريق "+(action==="blue"?"الأزرق":"الأحمر")+".";if(s.value===0||s.value===100)win("فاز الفريق "+(s.value===0?"الأزرق":"الأحمر")+"!");break;
     case "luck-island": if(action!=="roll")throw new Error("ارمِ النرد.");{const die=1+randomInt(6);s.value=die;s.step=Math.min(24,s.step+die);if(s.step%6===5)s.step=Math.min(24,s.step+1);if(s.step%6===3)s.step=Math.max(0,s.step-2);add(die);s.message=name+" حصل على "+die+" في رمية النرد.";if(s.step>=24)win("أصبحت كنوز الجزيرة من نصيبك!");}break;
     case "formula-one": if(action!=="boost")throw new Error("فعّل تعزيز السرعة.");s.step=Math.min(100,s.step+12+randomInt(9));add(2);s.message=name+" فعّل دفعة السرعة.";if(s.step>=100)win("وصلت إلى خط النهاية وفزت!");break;
@@ -64,7 +85,16 @@ export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;
   const alias=Object.entries(arabicAliases).find(([phrase])=>text===phrase||text.startsWith(phrase+" "));
   if(alias) text=alias[1]+text.slice(alias[0].length);
   const commands:Record<string,string[]>={"tug-of-war":["blue","red"],"luck-island":["roll"],"formula-one":["boost"],"matching":["pick"],"abyss":["left","right"],"pearl-dive":["dive","surface"],"dragon-treasure":["collect"],"lucky-number":["spin"],"xo":["pick"],"cups":["pick"],"wall":["pick"],"cup-maze":["up","down","left","right"]};
-  if(state.gameId==="barn-war"&&state.barnWar){\n    if(event.eventType==="gift"){const gift=applyBarnWarGift(state.barnWar,event.username,event.coins);return {action:"__barn-war-gift:"+JSON.stringify(gift.state)};}\n    if(event.eventType!=="chat")return null;\n    const barnAction=barnWarActionFromChat(state.barnWar,event.message??"");\n    return barnAction?{action:barnAction}:null;\n  }\n  const allowed=commands[state.gameId]??[];
+  if(state.gameId==="barn-war"&&state.barnWar){\n    if(event.eventType==="gift"){const gift=applyBarnWarGift(state.barnWar,event.username,event.coins);return {action:"__barn-war-gift:"+JSON.stringify(gift.state)};}\n    if(event.eventType!=="chat")return null;\n    const barnAction=barnWarActionFromChat(state.barnWar,event.message??"");\n    return barnAction?{action:barnAction}:null;\n  }\n  if(state.gameId==="barn-war"&&state.barnWar){
+    if(event.eventType==="gift"){
+      const gift=applyBarnWarGift(state.barnWar,event.username,event.coins);
+      return {action:"__barn-war-gift:"+JSON.stringify(gift.state)};
+    }
+    if(event.eventType!=="chat")return null;
+    const barnAction=barnWarActionFromChat(state.barnWar,event.message??"");
+    return barnAction?{action:barnAction}:null;
+  }
+  const allowed=commands[state.gameId]??[];
   let action=allowed.find(a=>text===a||text.startsWith(a+" "));
   let cell:number|undefined;
   const pick=text.match(/^pick\s+(\d{1,2})$/);
