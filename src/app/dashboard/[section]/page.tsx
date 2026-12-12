@@ -19,6 +19,7 @@ const ROUTE_TO_SECTION: Record<string, string> = {
   chat: "chat-box",
   "chat-box": "chat-box",
   games: "games",
+  "interactive-games": "interactive-games",
   "live-overlays": "games",
   effects: "effects",
   hearts: "effects",
