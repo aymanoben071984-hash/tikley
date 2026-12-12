@@ -1,0 +1,310 @@
+{
+  "source": "Q Live supplied media release",
+  "assets": [
+    {
+      "path": "/public/q-live/media/artwork/abyss.webp",
+      "bytes": 95432,
+      "sha256": "5392d6db8aa52795b7da83ae11d21713b2be62f1778b68b04a8984f5609fac62"
+    },
+    {
+      "path": "/public/q-live/media/artwork/cup-maze.webp",
+      "bytes": 124366,
+      "sha256": "1b6aa9a52adf1fc06f97de7bdb9267a6a6902ea15501d430b47ad6a32e0a6d93"
+    },
+    {
+      "path": "/public/q-live/media/artwork/cups.webp",
+      "bytes": 59862,
+      "sha256": "63ab71b5466bff0f4a11e809da25cf1866a75f54a9e18b897725dbb2cd5bed14"
+    },
+    {
+      "path": "/public/q-live/media/artwork/dragon-hero.webp",
+      "bytes": 484840,
+      "sha256": "1b94ba52ba32e05fa847e366920159e3a2b356a6def17b438bb059ae2a89ecf6"
+    },
+    {
+      "path": "/public/q-live/media/artwork/formula-one.webp",
+      "bytes": 82768,
+      "sha256": "e9bd0da48057182b5436f285af52acecf4b829c71eb4178ba15081e7df93525d"
+    },
+    {
+      "path": "/public/q-live/media/artwork/luck-island.webp",
+      "bytes": 108562,
+      "sha256": "8fbe515ea0367212c058052aad160df371b59d24ce7a45f363771c2ce0ed0a8f"
+    },
+    {
+      "path": "/public/q-live/media/artwork/lucky-number.webp",
+      "bytes": 78032,
+      "sha256": "c319aede48a7f09011df6c69a33ef23de6e1db4a5c5d18ca134901aace55f183"
+    },
+    {
+      "path": "/public/q-live/media/artwork/matching.webp",
+      "bytes": 80916,
+      "sha256": "fe9be3573dfd5104288730e31341e9540c1a43d0510508adcff9a075e14dde44"
+    },
+    {
+      "path": "/public/q-live/media/artwork/pearl-dive.webp",
+      "bytes": 87846,
+      "sha256": "539bd59f8aef1571b7800b4b910ae34b2fe7353ce7e44f12e95ae1d8f81968d7"
+    },
+    {
+      "path": "/public/q-live/media/artwork/tug-of-war.webp",
+      "bytes": 103748,
+      "sha256": "d615191d972c2e7a26dc8e4e02c08b5450d607c29cab532696a65a68d40a1e2d"
+    },
+    {
+      "path": "/public/q-live/media/artwork/wall.webp",
+      "bytes": 71724,
+      "sha256": "ef102940951734a878df46d0fdd2d8bdf2d271f5e9d4d5af10915bf5770f5307"
+    },
+    {
+      "path": "/public/q-live/media/artwork/xo.webp",
+      "bytes": 72760,
+      "sha256": "3cb691fa37c2ad17a70582227095874af334dd91af535863364a7f55cff88623"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/abyss.jpg",
+      "bytes": 101369,
+      "sha256": "e015eabbc65ab4e2ccdbdd638101b5d3932d639efcd1130c510e63e900dc5efc"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/cup-maze.jpg",
+      "bytes": 129682,
+      "sha256": "f277bc048c37adad0cd414f7e6b30e3ae9e831f690d7fc40d3a161d8abb9909d"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/cups.jpg",
+      "bytes": 74522,
+      "sha256": "801ed89e7c559afea34ae8e109668aad3793299c33f4abea45025c9261fea346"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/dragon-hero.jpg",
+      "bytes": 483434,
+      "sha256": "7b55b18aad0ed0530163100b3f353c1f51f52e438b780b3e985d089e58479127"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/formula-one.jpg",
+      "bytes": 90983,
+      "sha256": "0580e5b9d8f8443e4ed3249c7eec8cb45df7b117333d6f7b5dc14d9681df0f3a"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/luck-island.jpg",
+      "bytes": 117248,
+      "sha256": "07e8f8c3b85e136231786c8f0c5f892e7a57782bc9c148c6fe692aa245b794e2"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/lucky-number.jpg",
+      "bytes": 89542,
+      "sha256": "53a4321a131952312f37e4f4b039372414ab43326d97b2a76a21b1cb706a3ced"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/matching.jpg",
+      "bytes": 90477,
+      "sha256": "f5b835cc7ba2871bc03622a8dd9d81fb66d2c4b6438b45bdc3cde8f6d0a3f6a5"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/pearl-dive.jpg",
+      "bytes": 97592,
+      "sha256": "f2ced9b7f8c17f3363ceb8200d409b263f8749a029c2dcf3e6243642477fb5a1"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/tug-of-war.jpg",
+      "bytes": 106746,
+      "sha256": "5829e4a594161ae1f7f9d0ebae4e5978659cbe5da96731dcfe17499959712822"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/wall.jpg",
+      "bytes": 85526,
+      "sha256": "600c7c20d26ac7abf40b6e7070a6cd687c45aef33ecb63e84a938a0df0f454ad"
+    },
+    {
+      "path": "/public/q-live/media/covers/jpeg/xo.jpg",
+      "bytes": 86741,
+      "sha256": "d9db05f538633441b66a98b67a59b58138d7127dbd97746d8bd525a2ff48dc49"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/abyss.png",
+      "bytes": 730739,
+      "sha256": "4d6449e10a00649aeca7b8760c3cd7307e24b6b177b05d1a591658150054a6dd"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/cup-maze.png",
+      "bytes": 770562,
+      "sha256": "7dedae85aa733d29eb8bd693296b4439ae7a95852a33f8f9305c5e49c662483e"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/cups.png",
+      "bytes": 548319,
+      "sha256": "5af3f1dcf6b48f2bc819df79e9a842d8309196f96793bee9762be8a5fee378b0"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/dragon-hero.png",
+      "bytes": 3666797,
+      "sha256": "b3d1ae4e6e48003eb2105a1f6cdb3d36b1b78772d44a96c9fbd0c51af639171e"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/formula-one.png",
+      "bytes": 620902,
+      "sha256": "46b8ff86e70df89e22b88ecf825422953616d95e43f00b6b084d24fd084e430e"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/luck-island.png",
+      "bytes": 720506,
+      "sha256": "6e5367977742fa575e54f2e0eff3f1776d29c62f292af1ec4b382bd90eb0cb74"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/lucky-number.png",
+      "bytes": 680846,
+      "sha256": "75dbefe3aafd7f74f3aaa753b6886028c6456f13bb875b9431be0ecb95a21f00"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/matching.png",
+      "bytes": 671767,
+      "sha256": "f30b84c9eafac793619698a199b567f892a936a825c85eada28d196fbaf7b844"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/pearl-dive.png",
+      "bytes": 708981,
+      "sha256": "79bb87a349210ee1bb3b71dfdc9fcfcf23e454d8e1a9c00bd17ad88c78a45280"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/tug-of-war.png",
+      "bytes": 696296,
+      "sha256": "f8f03530ec4578e0ff6e932b85f1839b6d84ab1009d48764d9b147eaccd0a083"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/wall.png",
+      "bytes": 672299,
+      "sha256": "eae8d81b10836a6a38a5fad3a3c86162da373e60670cbd5709bb0c4b3cc65f49"
+    },
+    {
+      "path": "/public/q-live/media/covers/png/xo.png",
+      "bytes": 637291,
+      "sha256": "e32e1896c9f97d0be6e692a78741c8846c1de05de460facb23e7182fe26fa394"
+    },
+    {
+      "path": "/public/q-live/media/motion/abyss.gif",
+      "bytes": 673819,
+      "sha256": "f6335bbddba80763d9735d6b10396e587702ae728931dc517044548261d3b11b"
+    },
+    {
+      "path": "/public/q-live/media/motion/abyss.mp4",
+      "bytes": 153830,
+      "sha256": "10fba4110f53a476fbcbbcb015ab71b7852ee9b61001908359525f78788f7778"
+    },
+    {
+      "path": "/public/q-live/media/motion/cup-maze.gif",
+      "bytes": 750606,
+      "sha256": "61318ee1b3d6f38394471a1687a0fa5e7d171d18ebedd394c4eb19778136932a"
+    },
+    {
+      "path": "/public/q-live/media/motion/cup-maze.mp4",
+      "bytes": 206524,
+      "sha256": "da3e9179b81905e27a85a053efacb6cd0bd2e2058fa2cbfaf55391b4cc4ee1b4"
+    },
+    {
+      "path": "/public/q-live/media/motion/cups.gif",
+      "bytes": 524741,
+      "sha256": "d10811a252abda8554694fac57ade960dfc359ca3289a810f154dcf3288f7a01"
+    },
+    {
+      "path": "/public/q-live/media/motion/cups.mp4",
+      "bytes": 124769,
+      "sha256": "42d159675be7cb401802261fc1064ed837c35e3666d50c2a458d531109e51ca8"
+    },
+    {
+      "path": "/public/q-live/media/motion/dragon-hero.gif",
+      "bytes": 811287,
+      "sha256": "0e4ec3c7243af2b3cd296a3187c156ebeae026782a6cdb6179938bd827c84b78"
+    },
+    {
+      "path": "/public/q-live/media/motion/dragon-hero.mp4",
+      "bytes": 285718,
+      "sha256": "b09b882019d4ee18bfe07526225673959d22c9bace2889945ef741c41df1a11c"
+    },
+    {
+      "path": "/public/q-live/media/motion/formula-one.gif",
+      "bytes": 595338,
+      "sha256": "08eb391fbbe0c33a1e1b34255707fabc318c5a188c149b4725d67f14b4ebbf71"
+    },
+    {
+      "path": "/public/q-live/media/motion/formula-one.mp4",
+      "bytes": 145089,
+      "sha256": "308b863ec133bee03dda7795df91554283daef9f43148534b5eb31fd3cdc2dc4"
+    },
+    {
+      "path": "/public/q-live/media/motion/luck-island.gif",
+      "bytes": 637229,
+      "sha256": "aefb9971228a09a91e7167bc7795d17b1081be2c961325d6ab864d5150228151"
+    },
+    {
+      "path": "/public/q-live/media/motion/luck-island.mp4",
+      "bytes": 190689,
+      "sha256": "262aa33620d45b2bf8d2fd1da15c5e6e6766ee429fff166a7140f25ec91e1c4d"
+    },
+    {
+      "path": "/public/q-live/media/motion/lucky-number.gif",
+      "bytes": 709192,
+      "sha256": "9e85175e09948849a5439bbb3d79c9e396a152f0372068f34af4d39f32aff815"
+    },
+    {
+      "path": "/public/q-live/media/motion/lucky-number.mp4",
+      "bytes": 160515,
+      "sha256": "56054e72067501a9537d010367b5fa42982da03291555d9e41796363ec5e4a48"
+    },
+    {
+      "path": "/public/q-live/media/motion/matching.gif",
+      "bytes": 544629,
+      "sha256": "b2cc442e2720b333373c88dc71e97c51bada42b4ca8f81cc18331beca72ba096"
+    },
+    {
+      "path": "/public/q-live/media/motion/matching.mp4",
+      "bytes": 147398,
+      "sha256": "676efacb963794373e72c601a6fc49927a71de05c8b66d692852d9e076941738"
+    },
+    {
+      "path": "/public/q-live/media/motion/pearl-dive.gif",
+      "bytes": 616062,
+      "sha256": "afffcbc79785a95f09d1e58df37d1f6c5ee04994e36e069d7f263c6e9bf0e6c3"
+    },
+    {
+      "path": "/public/q-live/media/motion/pearl-dive.mp4",
+      "bytes": 149002,
+      "sha256": "16b24eb8d34aff779545897e77210d9b434ccdd477a6327da81f91da3be7bfc9"
+    },
+    {
+      "path": "/public/q-live/media/motion/tug-of-war.gif",
+      "bytes": 668735,
+      "sha256": "36e2736b25c8569b85a82fb2a0153e283fc952679001e1693650371d1dc31cfe"
+    },
+    {
+      "path": "/public/q-live/media/motion/tug-of-war.mp4",
+      "bytes": 183485,
+      "sha256": "3c852e9af867c55caa9e8208525da82ff4ebe6fc43cfd0c0069511420fbd4ee3"
+    },
+    {
+      "path": "/public/q-live/media/motion/wall.gif",
+      "bytes": 620066,
+      "sha256": "312fdc499a3216464e1dda42fd06108389d575a95dc4387b8776bbbb46b12367"
+    },
+    {
+      "path": "/public/q-live/media/motion/wall.mp4",
+      "bytes": 130410,
+      "sha256": "5f09bb6b0eb69fe1ff37ef81c64a8ea7d2343b5678537a12c81c8403d87cb4e1"
+    },
+    {
+      "path": "/public/q-live/media/motion/xo.gif",
+      "bytes": 596626,
+      "sha256": "c21d03419de02a1bd31e3583c9c8dc6458647b02af063662387b5e890cc1240d"
+    },
+    {
+      "path": "/public/q-live/media/motion/xo.mp4",
+      "bytes": 148166,
+      "sha256": "504df976357a22d2ad34a330c08dce26c7cbdb58d24448dd4bebe3c1535212b0"
+    },
+    {
+      "path": "/public/q-live/media/brand/icon.svg",
+      "bytes": 376,
+      "sha256": "51a6eb83703026d795841f2f91f72a85cf248bae436675e0efccf37630a64969"
+    }
+  ]
+}
