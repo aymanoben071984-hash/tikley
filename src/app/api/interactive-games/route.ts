@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSessionUser, isSameOrigin } from "@/lib/auth";
 import { INTERACTIVE_GAME_IDS } from "@/lib/interactiveGamesCatalog";
+import { updateBarnWarSettings } from "@/lib/barnWarEngine";
+import type { InteractiveRoundState } from "@/lib/interactiveGamesEngine";
 import { advanceLiveGameRound, createLiveGameRound, InteractiveGameError, submitLiveGameMove } from "@/lib/interactiveGamesServer";
 import { db } from "@/db";
 import { interactiveGameRounds } from "@/db/schema";
@@ -39,6 +41,17 @@ export async function POST(request: Request) {
       if (gameSlug === "barn-war" && (![120, 180, 240, 300].includes(duration))) return NextResponse.json({ error: "Barn War duration must be 2–5 minutes." }, { status: 400 });
       const round = await createLiveGameRound(gameSlug, duration, barnWarSettings);
       return NextResponse.json({ round, overlayUrl: "/interactive-games/overlay/" + round.overlayKey });
+    }
+    if (action === "settings") {
+      const [round] = await db.select().from(interactiveGameRounds).where(isNull(interactiveGameRounds.endedAt)).orderBy(desc(interactiveGameRounds.createdAt)).limit(1);
+      if (!round || round.gameSlug !== "barn-war") return NextResponse.json({ error: "No active Barn War round." }, { status: 404 });
+      const state = round.stateJson as unknown as InteractiveRoundState;
+      if (!state.barnWar) return NextResponse.json({ error: "Barn War settings are unavailable." }, { status: 409 });
+      const patch = body.settings && typeof body.settings === "object" ? body.settings as Record<string, unknown> : {};
+      const barnWar = updateBarnWarSettings(state.barnWar, patch);
+      const nextState = { ...state, barnWar };
+      const [updated] = await db.update(interactiveGameRounds).set({ stateJson: nextState as unknown as Record<string, unknown>, updatedAt: new Date() }).where(eq(interactiveGameRounds.id, round.id)).returning();
+      return NextResponse.json({ round: updated });
     }
     if (action === "move") {
       const moveAction = String(body.move || "");
