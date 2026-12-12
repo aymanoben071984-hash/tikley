@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       if (!round || round.gameSlug !== "barn-war") return NextResponse.json({ error: "No active Barn War round." }, { status: 404 });
       const state = round.stateJson as unknown as InteractiveRoundState;
       if (!state.barnWar) return NextResponse.json({ error: "Barn War settings are unavailable." }, { status: 409 });
-      const patch = body.settings && typeof body.settings === "object" ? body.settings as Record<string, unknown> : {};
+      const patch = body.settings && typeof body.settings === "object" ? body.settings as Partial<import("@/lib/barnWarEngine").BarnWarSettings> : {};
       const barnWar = updateBarnWarSettings(state.barnWar, patch);
       const nextState = { ...state, barnWar };
       const [updated] = await db.update(interactiveGameRounds).set({ stateJson: nextState as unknown as Record<string, unknown>, updatedAt: new Date() }).where(eq(interactiveGameRounds.id, round.id)).returning();
