@@ -30,10 +30,10 @@ export function checkInteractiveTime(input:InteractiveRoundState,now=Date.now())
   if(input.gameId==="formula-one"&&input.status==="playing"&&now-input.startedAt>=60000)return {...input,status:"finished",winner:"سيارة الإيقاع",message:"وصلت سيارة الإيقاع إلى خط النهاية."};
   return input;
 }
-export function moveInteractiveGame(input:InteractiveRoundState,action:string,cell=-1,rawName="Viewer"):InteractiveRoundState {
+export function moveInteractiveGame(input:InteractiveRoundState,action:string,cell=-1,rawName="مشاهد"):InteractiveRoundState {
   const s=structuredClone(checkInteractiveTime(input));
   if(s.status==="finished") return s;
-  const name=rawName.replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,32)||"Viewer";
+  const name=rawName.replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,32)||"مشاهد";
   const add=(points:number)=>{s.score+=points;s.players[name]=(s.players[name]??0)+points;s.turn++;s.lastMove=Date.now();};
   const win=(message:string)=>{s.status="finished";s.winner=name;s.message=message;};
   const requireCell=(length:number)=>{if(!Number.isInteger(cell)||cell<0||cell>=length)throw new Error("اختر خانة صحيحة من اللوحة.");};
