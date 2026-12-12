@@ -36,3 +36,26 @@ test("all twelve Tikley games map to original artwork, GIF and MP4 motion previe
   assert.match(studio, /\/q-live\/media\/artwork\//);
   assert.match(studio, /\/q-live\/media\/motion\//);
 });
+
+test("all twelve interactive games have Arabic titles, descriptions and step-by-step rules", () => {
+  const catalog = readFileSync("src/lib/interactiveGamesCatalog.ts", "utf8");
+  const entries = [...catalog.matchAll(/\\{ id:"([^"]+)", title:"([^"]+)",[\\s\\S]*?rules:\\[([\\s\\S]*?)\\], command:/g)];
+  assert.equal(entries.length, 12);
+  for (const [, id, title, rules] of entries) {
+    assert.match(title, /[\\u0600-\\u06FF]/, id + " Arabic title");
+    assert.match(rules, /[\\u0600-\\u06FF]/, id + " Arabic instructions");
+    assert.ok((rules.match(/"/g) ?? []).length >= 6, id + " has multiple instruction steps");
+  }
+});
+
+test("game studio and arena declare Arabic RTL layout and Arabic chat aliases", () => {
+  const studio = readFileSync("src/components/InteractiveGamesStudio.tsx", "utf8");
+  const arena = readFileSync("src/components/InteractiveGameArena.tsx", "utf8");
+  const engine = readFileSync("src/lib/interactiveGamesEngine.ts", "utf8");
+  assert.match(studio, /dir="rtl" lang="ar"/);
+  assert.match(arena, /dir="rtl" lang="ar"/);
+  for (const command of ["أزرق", "أحمر", "ارم النرد", "يسار", "يمين", "غوص", "اجمع الذهب", "دوّر", "أعلى", "أسفل"]) {
+    assert.ok(engine.includes(command), "Arabic chat command: " + command);
+  }
+  assert.match(engine, /\\[٠-٩\\]/);
+});
