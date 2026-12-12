@@ -87,7 +87,7 @@ export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;
   const commands:Record<string,string[]>={"tug-of-war":["blue","red"],"luck-island":["roll"],"formula-one":["boost"],"matching":["pick"],"abyss":["left","right"],"pearl-dive":["dive","surface"],"dragon-treasure":["collect"],"lucky-number":["spin"],"xo":["pick"],"cups":["pick"],"wall":["pick"],"cup-maze":["up","down","left","right"]};
   if(state.gameId==="barn-war"&&state.barnWar){
     if(event.eventType==="gift"){
-      const gift=applyBarnWarGift(state.barnWar,event.displayName||event.username,event.coins);
+      const gift=applyBarnWarGift(state.barnWar,event.displayName||event.username,event.coins,event.giftId||event.giftName||"unknown");
       return {action:"__barn-war-gift:"+JSON.stringify(gift.state)};
     }
     if(event.eventType!=="chat")return null;
