@@ -141,7 +141,7 @@ export function moveBarnWar(
     const number = Number(action.slice(7));
     const numberedChicken = next.chickens.find((item) => item.number === number);
     if (numberedChicken?.carrier) return { state: next, message: "سبقك لاعب آخر إلى هذه الدجاجة؛ لا توجد عقوبة." };
-    const chicken = numberedChicken?.team === null ? numberedChicken : undefined;
+    const chicken = numberedChicken && numberedChicken.team === null ? numberedChicken : undefined;
     if (!chicken) {
       player.cooldownUntil = now + 3_000;
       return { state: next, message: "رقم غير موجود! " + name + " يجلس 3 ثوانٍ." };
