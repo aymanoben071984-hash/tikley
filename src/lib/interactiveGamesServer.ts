@@ -10,7 +10,7 @@ export class InteractiveGameError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-export async function createLiveGameRound(gameSlug: string, durationSec: number) {
+export async function createLiveGameRound(gameSlug: string, durationSec: number, barnWarSettings?: import("@/lib/barnWarEngine").BarnWarSettings) {
   return db.transaction(async (tx) => {
     const [profile] = await tx.select().from(streamerProfiles).limit(1).for("update");
     if (!profile || profile.connectionStatus !== "live" || !profile.liveSessionId) {
@@ -25,7 +25,7 @@ export async function createLiveGameRound(gameSlug: string, durationSec: number)
       gameSlug,
       overlayKey: randomUUID(),
       liveSessionId: profile.liveSessionId,
-      stateJson: (await import("@/lib/interactiveGamesEngine")).createInteractiveRound(gameSlug, durationSec) as unknown as Record<string, unknown>,
+      stateJson: (await import("@/lib/interactiveGamesEngine")).createInteractiveRound(gameSlug, durationSec, barnWarSettings) as unknown as Record<string, unknown>,
       eventCursor: latest?.id ?? 0,
     }).returning();
     return round;
