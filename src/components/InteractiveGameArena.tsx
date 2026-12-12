@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { MAZE_WALLS, WORD_WALL, dragonAwake, type InteractiveRoundState } from "@/lib/interactiveGamesEngine";
+import { BarnWarArena } from "@/components/BarnWarArena";
 
 const SYMBOLS = [Diamond, Star, Heart, Leaf];
 
