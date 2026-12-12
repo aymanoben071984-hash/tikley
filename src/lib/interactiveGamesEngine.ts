@@ -55,7 +55,7 @@ export function moveInteractiveGame(input:InteractiveRoundState,action:string,ce
         s.message="تم استقبال هدية LIVE وتطبيق فترة منع التكرار.";
         break;
       }
-      const result=moveBarnWar(s.barnWar,action,name);
+      const result=moveBarnWar(s.barnWar,action,name,Date.now(),s.endsAt);
       s.barnWar=result.state;
       s.players={...s.barnWar.scores};
       s.message=result.message;
