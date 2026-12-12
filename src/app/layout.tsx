@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { Changa, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
+import "./interactive-games-original.css";
 import { LocaleProvider } from "@/components/LocaleProvider";
 
 const changa = Changa({ subsets: ["arabic", "latin"], weight: ["200", "300", "400", "500", "600", "700", "800"], variable: "--font-changa", display: "swap" });
