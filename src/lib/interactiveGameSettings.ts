@@ -43,6 +43,7 @@ export const GAME_SETTING_DEFINITIONS: Record<string, SettingDefinition[]> = {
   ],
   wall: [
     { key: "groupCount", label: "عدد المجموعات", help: "عدد مجموعات الكلمات المطلوب اكتشافها.", min: 2, max: 4 },
+    { key: "mistakesAllowed", label: "الأخطاء المسموحة", help: "عدد الاختيارات الخاطئة قبل انتهاء اللغز.", min: 1, max: 6 },
   ],
   "cup-maze": [
     { key: "moveLimit", label: "حد الحركات", help: "أقصى عدد حركات للوصول إلى التاج.", min: 15, max: 60, unit: " حركة" },
@@ -57,10 +58,10 @@ export const DEFAULT_GAME_SETTINGS: Record<string, GameSettings> = {
   abyss: { bridgeSteps: 5, lives: 3 },
   "pearl-dive": { oxygen: 100, pearlTarget: 12 },
   "dragon-treasure": { goldTarget: 25, lives: 3 },
-  "lucky-number": { targetScore: 20, luckyBonus: 7 },
+  "lucky-number": { targetScore: 20, luckyBonus: 3 },
   xo: { moveLimit: 9 },
   cups: { attempts: 3 },
-  wall: { groupCount: 3 },
+  wall: { groupCount: 3, mistakesAllowed: 3 },
   "cup-maze": { moveLimit: 25 },
 };
 
