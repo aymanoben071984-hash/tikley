@@ -1,16 +1,17 @@
 import { INTERACTIVE_GAME_IDS } from "./interactiveGamesCatalog";
+import { advanceBarnWar, applyBarnWarGift, barnWarActionFromChat, createBarnWarState, moveBarnWar, type BarnWarSettings, type BarnWarState } from "./barnWarEngine";
 export type InteractiveRoundState = {
   gameId: string; startedAt: number; endsAt: number; status: "playing" | "finished";
   message: string; score: number; lives: number; step: number; turn: number; value: number;
   board: number[]; selected: number[]; matched: number[]; players: Record<string, number>;
-  winner: string; lastMove: number; seed: number;
+  winner: string; lastMove: number; seed: number; barnWar?: BarnWarState;
 };
 const randomInt = (n: number) => Math.floor(Math.random() * n);
 const shuffle = <T,>(items: T[]) => { const out=[...items]; for(let i=out.length-1;i>0;i--){const j=randomInt(i+1);[out[i],out[j]]=[out[j],out[i]];} return out; };
 export const WORD_WALL = ["المريخ","الزهرة","زحل","الأرض","كمثرى","ليمون","برقوق","مانجو","ياقوت","أوبال","يشم","توباز"];
 export const MAZE_WALLS = [0,0,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1,1,1,0,0,0,0,0,0];
 export const dragonAwake = (s: InteractiveRoundState, now=Date.now()) => (now-s.startedAt+s.seed*330)%9000>6200;
-export function createInteractiveRound(gameId: string, durationSec=120): InteractiveRoundState {
+export function createInteractiveRound(gameId: string, durationSec=120, barnWarSettings?: Partial<BarnWarSettings>): InteractiveRoundState {
   if (!INTERACTIVE_GAME_IDS.has(gameId)) throw new Error("اللعبة التفاعلية غير معروفة.");
   const now=Date.now();
   const s:InteractiveRoundState={gameId,startedAt:now,endsAt:now+Math.max(30,Math.min(600,durationSec))*1000,status:"playing",message:"الجولة جاهزة! حان وقت مشاركة المشاهدين.",score:0,lives:3,step:0,turn:0,value:0,board:[],selected:[],matched:[],players:{},winner:"",lastMove:now,seed:randomInt(5)};
@@ -23,6 +24,7 @@ export function createInteractiveRound(gameId: string, durationSec=120): Interac
   if(gameId==="pearl-dive") s.value=100;
   if(gameId==="cup-maze") s.step=20;
   if(gameId==="lucky-number") s.board=[7,7,7];
+  if(gameId==="barn-war") s.barnWar=createBarnWarState(barnWarSettings,now);
   return s;
 }
 export function checkInteractiveTime(input:InteractiveRoundState,now=Date.now()):InteractiveRoundState {
@@ -54,7 +56,7 @@ export function moveInteractiveGame(input:InteractiveRoundState,action:string,ce
   }
   return s;
 }
-export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;eventType:string;username:string;message:string|null;coins:number;likes:number}):{action:string;cell?:number}|null {
+export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;eventType:string;username:string;message:string|null;coins:number;likes:number;giftId?:string|null;giftName?:string|null}):{action:string;cell?:number}|null {
   let text=(event.message??"").trim().toLowerCase().replace(/^!/,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d).toString());
   const arabicPick=text.match(/^(?:(?:اختر|اختار)\s*)?(?:بطاقة|كأس(?:اً)?|كلمة|الكلمات|مربع|خانة)?\s*(?:رقم\s*)?(\d{1,2})$/);
   if(arabicPick) text="pick "+arabicPick[1];
@@ -62,7 +64,7 @@ export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;
   const alias=Object.entries(arabicAliases).find(([phrase])=>text===phrase||text.startsWith(phrase+" "));
   if(alias) text=alias[1]+text.slice(alias[0].length);
   const commands:Record<string,string[]>={"tug-of-war":["blue","red"],"luck-island":["roll"],"formula-one":["boost"],"matching":["pick"],"abyss":["left","right"],"pearl-dive":["dive","surface"],"dragon-treasure":["collect"],"lucky-number":["spin"],"xo":["pick"],"cups":["pick"],"wall":["pick"],"cup-maze":["up","down","left","right"]};
-  const allowed=commands[state.gameId]??[];
+  if(state.gameId==="barn-war"&&state.barnWar){\n    if(event.eventType==="gift"){const gift=applyBarnWarGift(state.barnWar,event.username,event.coins);return {action:"__barn-war-gift:"+JSON.stringify(gift.state)};}\n    if(event.eventType!=="chat")return null;\n    const barnAction=barnWarActionFromChat(state.barnWar,event.message??"");\n    return barnAction?{action:barnAction}:null;\n  }\n  const allowed=commands[state.gameId]??[];
   let action=allowed.find(a=>text===a||text.startsWith(a+" "));
   let cell:number|undefined;
   const pick=text.match(/^pick\s+(\d{1,2})$/);
