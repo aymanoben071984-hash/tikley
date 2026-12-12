@@ -56,7 +56,7 @@ export function moveInteractiveGame(input:InteractiveRoundState,action:string,ce
 }
 export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;eventType:string;username:string;message:string|null;coins:number;likes:number}):{action:string;cell?:number}|null {
   let text=(event.message??"").trim().toLowerCase().replace(/^!/,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d).toString());
-  const arabicPick=text.match(/^(?:اختر|اختار|بطاقة|كأس|مربع|خانة)\\s*(?:رقم\\s*)?(\\d{1,2})$/);
+  const arabicPick=text.match(/^(?:اختر|اختار|بطاقة|كأس|مربع|خانة)\s*(?:رقم\s*)?(\d{1,2})$/);
   if(arabicPick) text="pick "+arabicPick[1];
   const arabicAliases:Record<string,string>={"أزرق":"blue","ازرق":"blue","الأزرق":"blue","أحمر":"red","احمر":"red","الأحمر":"red","ارم النرد":"roll","ارمِ النرد":"roll","عزز السرعة":"boost","تعزيز السرعة":"boost","يسار":"left","يمين":"right","غوص":"dive","اصعد":"surface","الصعود":"surface","اجمع الذهب":"collect","جمع الذهب":"collect","دوّر":"spin","دور":"spin","أعلى":"up","اعلى":"up","أسفل":"down","اسفل":"down"};
   const alias=Object.entries(arabicAliases).find(([phrase])=>text===phrase||text.startsWith(phrase+" "));
