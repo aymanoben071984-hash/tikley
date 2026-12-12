@@ -9,7 +9,7 @@ export type InteractiveRoundState = {
 };
 const randomInt = (n: number) => Math.floor(Math.random() * n);
 const shuffle = <T,>(items: T[]) => { const out=[...items]; for(let i=out.length-1;i>0;i--){const j=randomInt(i+1);[out[i],out[j]]=[out[j],out[i]];} return out; };
-export const WORD_WALL = ["المريخ","الزهرة","زحل","الأرض","كمثرى","ليمون","برقوق","مانجو","ياقوت","أوبال","يشم","توباز"];
+export const WORD_WALL = ["المريخ","الزهرة","زحل","الأرض","كمثرى","ليمون","برقوق","مانجو","ياقوت","أوبال","يشم","توباز","أسد","ذئب","ثعلب","دب"];
 export const MAZE_WALLS = [0,0,0,1,0,0,1,0,1,0,0,1,0,0,0,0,1,1,1,0,0,0,0,0,0];
 export const dragonAwake = (s: InteractiveRoundState, now=Date.now()) => (now-s.startedAt+s.seed*330)%9000>6200;
 export function createInteractiveRound(gameId: string, durationSec=120, barnWarSettings?: Partial<BarnWarSettings>, gameSettingsInput?: GameSettings): InteractiveRoundState {
