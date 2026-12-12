@@ -1,0 +1,83 @@
+/* Q Live visual-motion layer. Original GIF/MP4 assets remain byte-for-byte unchanged. */
+.qlive-artwork-frame {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 20%, #293b3c 0%, #111820 78%);
+  box-shadow: inset 0 0 0 1px #ffffff12, 0 12px 30px #0003;
+}
+.qlive-artwork-frame img {
+  transform: scale(1.001);
+  transition: transform 700ms cubic-bezier(.2,.7,.2,1), filter 700ms ease;
+}
+.qlive-artwork-frame:hover img { transform: scale(1.055); }
+.qlive-original-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+.qlive-original-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 36px #0005, 0 0 0 1px #8ee9df22;
+}
+.qlive-stage {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 0%, #263d3b88 0%, transparent 58%),
+    linear-gradient(145deg,#121a20,#0c1118 75%);
+}
+.qlive-stage-video {
+  filter: saturate(.88) contrast(1.05);
+  animation: qlive-art-reveal 900ms ease both;
+}
+.qlive-stage-panel {
+  border: 1px solid #ffffff18;
+  background: linear-gradient(145deg,#1b262bcc,#111a20ed);
+  box-shadow: inset 0 1px #ffffff0b, 0 18px 42px #0004;
+  backdrop-filter: blur(8px);
+}
+.qlive-stage-title { animation: qlive-rise-in 420ms cubic-bezier(.2,.7,.2,1) both; }
+.qlive-reel {
+  animation: qlive-reel-in 390ms cubic-bezier(.16,.75,.28,1.18) both;
+  box-shadow: inset 0 0 0 3px #392b2b, 0 8px 20px #0004;
+}
+.qlive-reel:nth-child(2) { animation-delay: 70ms; }
+.qlive-reel:nth-child(3) { animation-delay: 140ms; }
+.qlive-live-dot {
+  box-shadow: 0 0 0 0 #71e6bd88;
+  animation: qlive-live-pulse 1.8s ease-out infinite;
+}
+.qlive-wait-dot { animation: qlive-wait-dot 1.6s ease-in-out infinite; }
+.qlive-wait-dot:nth-child(2) { animation-delay: .2s; }
+.qlive-wait-dot:nth-child(3) { animation-delay: .4s; }
+.qlive-memory-card {
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(.2,.7,.2,1), background 240ms ease, border-color 240ms ease;
+}
+.qlive-memory-card.is-flipped { transform: rotateY(180deg); }
+.qlive-board-tile { transition: background 220ms ease, border-color 220ms ease, transform 220ms ease; }
+.qlive-board-tile:active { transform: scale(.96); }
+@keyframes qlive-art-reveal {
+  from { opacity: 0; transform: scale(1.035); filter: blur(5px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes qlive-rise-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes qlive-reel-in {
+  from { opacity: .5; transform: translateY(-7px); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes qlive-live-pulse {
+  0% { box-shadow: 0 0 0 0 #71e6bd88; }
+  75%,100% { box-shadow: 0 0 0 8px #71e6bd00; }
+}
+@keyframes qlive-wait-dot {
+  0%,80%,100% { opacity: .25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qlive-stage-video { display: none; }
+  .qlive-original-card,.qlive-artwork-frame img,.qlive-memory-card,.qlive-board-tile { transition: none !important; }
+  .qlive-stage-title,.qlive-reel,.qlive-live-dot,.qlive-wait-dot { animation: none !important; }
+}
