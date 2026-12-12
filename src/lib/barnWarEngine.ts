@@ -60,6 +60,15 @@ export function normalizeBarnWarSettings(input: Partial<BarnWarSettings> = {}): 
   };
 }
 
+
+export function updateBarnWarSettings(state: BarnWarState, patch: Partial<BarnWarSettings>): BarnWarState {
+  const next = structuredClone(state);
+  const settings = normalizeBarnWarSettings({ ...next.settings, ...patch, teamCount: next.settings.teamCount, durationMinutes: next.settings.durationMinutes, joinWords: patch.joinWords ?? next.settings.joinWords });
+  next.settings = settings;
+  next.joinWords = Object.fromEntries(next.teams.map((team, i) => [settings.joinWords[i].toLocaleLowerCase("ar"), team]));
+  return next;
+}
+
 export function createBarnWarState(input: Partial<BarnWarSettings> = {}, now = Date.now()): BarnWarState {
   const settings = normalizeBarnWarSettings(input);
   const teams = TEAM_LETTERS.slice(0, settings.teamCount);
