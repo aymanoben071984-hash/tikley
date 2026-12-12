@@ -1,5 +1,10 @@
 name: Import Q Live original artwork
 on:
+  push:
+    branches: [feature/qlive-original-artwork]
+    paths:
+      - .github/workflows/import-qlive-media.yml
+      - scripts/import-qlive-media.sh
   workflow_dispatch:
 permissions:
   contents: write
