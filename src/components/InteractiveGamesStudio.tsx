@@ -25,7 +25,7 @@ export function InteractiveGamesStudio({ overlayKey }:Props) {
   const overlayMode=Boolean(overlayKey);
   const [selected,setSelected]=useState("tug-of-war");
   const [hovered,setHovered]=useState<string|null>(null);
-  const [duration,setمدة الجولة]=useState(120);
+  const [duration,setDuration]=useState(120);
   const [round,setRound]=useState<RoundRecord|null>(null);
   const [live,setLive]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -55,8 +55,8 @@ export function InteractiveGamesStudio({ overlayKey }:Props) {
   const seconds=state?Math.max(0,Math.ceil((state.endsAt-now)/1000)):0;
   const timer=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
   const leaderboard=useMemo(()=>Object.entries(state?.players??{}).sort((a,b)=>b[1]-a[1]).slice(0,8),[state?.players]);
-  const move=(action:string,cell?:number)=>void request({action:"move",move:action,cell,player:"Host"});
-  const title=game?.title??"Interactive game";
+  const move=(action:string,cell?:number)=>void request({action:"move",move:action,cell,player:"المضيف"});
+  const title=game?.title??"لعبة تفاعلية";
 
   return <main dir="rtl" lang="ar" className={overlayMode?"min-h-screen bg-transparent p-3 text-white":"space-y-5"}>
     {!overlayMode&&<div className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-xs font-black uppercase tracking-[.22em] text-cyan-400">Tikley · Q Live</div><h1 className="mt-1 text-2xl font-black text-foreground">استوديو الألعاب التفاعلية</h1><p className="mt-1 text-sm text-muted-foreground">12 لعبة تفاعلية مرتبطة بأحداث TikTok LIVE الحقيقية.</p></div><div className={"rounded-full px-3 py-1.5 text-xs font-bold "+(live?"bg-emerald-500/15 text-emerald-400":"bg-amber-500/15 text-amber-400")}>{live?"● متصل بالبث المباشر":"● بانتظار بدء بث LIVE حقيقي"}</div></div>}
@@ -78,7 +78,7 @@ export function InteractiveGamesStudio({ overlayKey }:Props) {
       <ol className="mt-4 grid gap-3 sm:grid-cols-2">{game.rules.map((rule,index)=><li key={index} className="flex gap-3 rounded-xl bg-secondary/50 p-3 text-sm leading-7 text-foreground"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-cyan-500/15 text-xs font-black text-cyan-500">{index+1}</span><span>{rule}</span></li>)}</ol>
       <div className="mt-4 rounded-xl border border-border px-3 py-2 text-xs text-muted-foreground"><b className="text-foreground">طريقة التفاعل:</b> {game.command} — يمكن للمشاهدين المشاركة من خلال الأزرار أو أوامر اللعبة أثناء البث.</div>
     </section>}
-    {!overlayMode&&!round&&<section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4"><div><div className="text-sm font-bold text-foreground">اللعبة المختارة: {game?.title}</div><p className="mt-1 text-xs text-muted-foreground">يلزم بدء بث TikTok LIVE حقيقي لتشغيل اللعبة. لا تُقبل الأحداث التجريبية.</p></div><div className="flex items-center gap-2"><label className="text-xs text-muted-foreground" htmlFor="qlive-duration">مدة الجولة</label><select id="qlive-duration" value={duration} onChange={e=>setمدة الجولة(Number(e.target.value))} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"><option value={60}>دقيقة واحدة</option><option value={120}>دقيقتان</option><option value={180}>3 دقائق</option><option value={300}>5 دقائق</option><option value={600}>10 دقائق</option></select><button disabled={!live||busy} onClick={()=>void request({action:"start",gameSlug:selected,durationSec:duration})} className="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-40">ابدأ اللعبة</button></div></section>}
+    {!overlayMode&&!round&&<section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4"><div><div className="text-sm font-bold text-foreground">اللعبة المختارة: {game?.title}</div><p className="mt-1 text-xs text-muted-foreground">يلزم بدء بث TikTok LIVE حقيقي لتشغيل اللعبة. لا تُقبل الأحداث التجريبية.</p></div><div className="flex items-center gap-2"><label className="text-xs text-muted-foreground" htmlFor="qlive-duration">مدة الجولة</label><select id="qlive-duration" value={duration} onChange={e=>setDuration(Number(e.target.value))} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"><option value={60}>دقيقة واحدة</option><option value={120}>دقيقتان</option><option value={180}>3 دقائق</option><option value={300}>5 دقائق</option><option value={600}>10 دقائق</option></select><button disabled={!live||busy} onClick={()=>void request({action:"start",gameSlug:selected,durationSec:duration})} className="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-40">ابدأ اللعبة</button></div></section>}
     {round&&state&&<section className={"qlive-stage relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl "+(overlayMode?"mx-auto max-w-3xl":"")}>
       <video className="qlive-stage-video pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[.13]" src={`/q-live/media/motion/${ORIGINAL_ARTWORK[game?.id??"tug-of-war"]}.mp4`} poster={`/q-live/media/artwork/${ORIGINAL_ARTWORK[game?.id??"tug-of-war"]}.webp`} autoPlay loop muted playsInline aria-hidden="true" />
       <div className="relative z-10">
@@ -97,7 +97,7 @@ export function InteractiveGamesStudio({ overlayKey }:Props) {
         </div>
         <aside className="rounded-xl border border-white/10 bg-white/[.04] p-3"><div className="text-xs font-black tracking-widest text-slate-300">لوحة المتصدرين</div>{leaderboard.length?leaderboard.map(([name,points],i)=><div key={name} className="mt-3 flex items-center justify-between gap-2 text-xs"><span className="truncate text-white">{i===0?"♛ ":""}{name}</span><b className="text-cyan-300">{points}</b></div>):<p className="mt-3 text-xs text-slate-400">بانتظار مشاركة المشاهدين…</p>}</aside>
       </div>
-      {!overlayMode&&<div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[.03] p-3"><span className="break-all text-[11px] text-slate-400">Overlay: {typeof window!=="undefined"?window.location.origin+"/interactive-games/overlay/"+round.overlayKey:""}</span><button onClick={()=>void navigator.clipboard?.writeText(window.location.origin+"/interactive-games/overlay/"+round.overlayKey)} className="rounded-lg bg-cyan-400 px-3 py-2 text-xs font-black text-slate-950">نسخ رابط OBS / TikTok Studio</button></div>}
+      {!overlayMode&&<div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[.03] p-3"><span className="break-all text-[11px] text-slate-400">رابط العرض: {typeof window!=="undefined"?window.location.origin+"/interactive-games/overlay/"+round.overlayKey:""}</span><button onClick={()=>void navigator.clipboard?.writeText(window.location.origin+"/interactive-games/overlay/"+round.overlayKey)} className="rounded-lg bg-cyan-400 px-3 py-2 text-xs font-black text-slate-950">نسخ رابط OBS / TikTok Studio</button></div>}
       </div>
     </section>}
     {error&&<div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">{error}</div>}
