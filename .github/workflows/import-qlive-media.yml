@@ -1,0 +1,25 @@
+name: Import Q Live original artwork
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/qlive-original-artwork
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Import and verify original media
+        run: bash scripts/import-qlive-media.sh
+      - name: Commit original artwork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/q-live/media
+          git commit -m "Add original Q Live game artwork and motion assets"
+          git push origin HEAD:feature/qlive-original-artwork
