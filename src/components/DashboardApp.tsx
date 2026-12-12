@@ -16,6 +16,7 @@ import { TopBoardsManager } from "@/components/TopBoardsManager";
 import { AvatarStudio } from "@/components/AvatarStudio";
 import { FramedAvatar } from "@/components/FramedAvatar";
 import { FreeGamesArena } from "@/components/FreeGamesArena";
+import { InteractiveGamesStudio } from "@/components/InteractiveGamesStudio";
 import { OverlayLogo } from "@/components/OverlayLogo";
 import { SceneAndStudioSetup } from "@/components/SceneAndStudioSetup";
 import {
@@ -1279,6 +1280,8 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
               />
             )}
 
+            {activeSection === "interactive-games" && <InteractiveGamesStudio />}
+
             {(activeSection === "scenes" || activeSection === "studio-setup") && (
               <SceneAndStudioSetup
                 scenes={scenes}
@@ -1415,6 +1418,7 @@ export function DashboardApp({ initialSection = "overview", initialGame }: Dashb
               activeSection !== "top-lists" &&
               activeSection !== "avatars" &&
               activeSection !== "games" &&
+              activeSection !== "interactive-games" &&
               activeSection !== "scenes" &&
               activeSection !== "studio-setup" && (
                 <WidgetStudioPanel

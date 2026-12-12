@@ -865,6 +865,7 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = [
   { id: "gift-videos", label: "Gift Videos", group: "interactive", hot: true },
   { id: "music-player", label: "Music Requests", group: "interactive", hot: true, badge: "YouTube" },
   { id: "games", label: "Live Overlays", group: "interactive", hot: true, badge: "15 FREE" },
+  { id: "interactive-games", label: "Q Live Games Studio", group: "interactive", hot: true, badge: "12 GAMES" },
   { id: "effects", label: "Effects & Rising Hearts", group: "interactive" },
   { id: "flag-hearts", label: "Flag Hearts", group: "interactive", badge: "NEW" },
   { id: "tts-sound", label: "TTS & Sound Alerts", group: "interactive" },

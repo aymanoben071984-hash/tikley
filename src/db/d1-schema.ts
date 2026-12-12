@@ -236,6 +236,21 @@ export const musicRequests = sqliteTable("music_requests", {
   requesterCreatedIdx: index("music_requests_requester_created_idx").on(table.requesterUsername, table.createdAt),
 }));
 
+export const interactiveGameRounds = sqliteTable("interactive_game_rounds", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  gameSlug: text("game_slug").notNull(),
+  overlayKey: text("overlay_key").notNull().unique(),
+  liveSessionId: text("live_session_id").notNull(),
+  stateJson: jsonObject("state_json"),
+  eventCursor: integer("event_cursor").notNull().default(0),
+  createdAt: createdAt("created_at"),
+  updatedAt: updatedAt(),
+  endedAt: nullableTimestamp("ended_at"),
+}, (table) => ({
+  createdIdx: index("interactive_game_rounds_created_idx").on(table.createdAt),
+  activeIdx: index("interactive_game_rounds_active_idx").on(table.endedAt, table.createdAt),
+}));
+
 export const authUsers = sqliteTable("auth_users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   email: text("email").notNull().unique(),

@@ -95,6 +95,21 @@ export const gameConfigs = pgTable("game_configs", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const interactiveGameRounds = pgTable("interactive_game_rounds", {
+  id: serial("id").primaryKey(),
+  gameSlug: varchar("game_slug", { length: 64 }).notNull(),
+  overlayKey: varchar("overlay_key", { length: 120 }).notNull().unique(),
+  liveSessionId: varchar("live_session_id", { length: 64 }).notNull(),
+  stateJson: jsonb("state_json").$type<Record<string, unknown>>().notNull(),
+  eventCursor: integer("event_cursor").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+}, (table) => ({
+  createdIdx: index("interactive_game_rounds_created_idx").on(table.createdAt),
+  activeIdx: index("interactive_game_rounds_active_idx").on(table.endedAt, table.createdAt),
+}));
+
 export const liveEvents = pgTable("live_events", {
   id: serial("id").primaryKey(),
   sourceEventId: varchar("source_event_id", { length: 128 }),
@@ -224,6 +239,7 @@ export type StreamerProfile = typeof streamerProfiles.$inferSelect;
 export type WidgetConfig = typeof widgetConfigs.$inferSelect;
 export type AvatarPreset = typeof avatarPresets.$inferSelect;
 export type GameConfig = typeof gameConfigs.$inferSelect;
+export type InteractiveGameRound = typeof interactiveGameRounds.$inferSelect;
 export type LiveEvent = typeof liveEvents.$inferSelect;
 export type LinkScene = typeof linkScenes.$inferSelect;
 export type OverlayHeartbeat = typeof overlayHeartbeats.$inferSelect;

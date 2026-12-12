@@ -24,7 +24,7 @@ try:
         "streamer_profiles", "widget_configs", "avatar_presets", "game_configs",
         "live_events", "link_scenes", "top_boards", "gift_actions", "action_queue",
         "overlay_displays", "overlay_heartbeats", "music_requests", "auth_users",
-        "auth_sessions", "auth_login_attempts",
+        "auth_sessions", "auth_login_attempts", "interactive_game_rounds",
     }
     missing = expected - tables
     unexpected = tables - expected
@@ -44,6 +44,8 @@ try:
         "music_requests_requester_created_idx",
         "auth_sessions_user_id_idx",
         "auth_sessions_expires_at_idx",
+        "interactive_game_rounds_created_idx",
+        "interactive_game_rounds_active_idx",
     }
     if not required_indexes.issubset(indexes):
         raise RuntimeError(f"Missing indexes: {sorted(required_indexes - indexes)}")
