@@ -37,25 +37,25 @@ export function InteractiveGameArena({ state:s, readOnly=false, onMove, busy=fal
     </>}
     {s.gameId==="dragon-treasure"&&<>
       <div className={"qlive-dragon-status "+(awake?"awake":"")}>{awake?<Eye size={27}/>:<Moon size={27}/>}<div><small>حالة التنين</small><strong>{awake?"استيقظ! توقّف عن الحركة":"نائم — اجمع الذهب"}</strong></div></div>
-      <div className="qlive-goal-meter"><span style={{width:Math.min(100,s.score/Number(s.gameSettings.goldTarget??25)*100)+"%"}}/></div><div className="qlive-goal-label"><Coins size={14}/>{s.score} / {s.gameSettings.goldTarget??25} قطعة ذهبية</div>
+      <div className="qlive-goal-meter"><span style={{width:Math.min(100,s.score/Number(s.gameSettings?.goldTarget??25)*100)+"%"}}/></div><div className="qlive-goal-label"><Coins size={14}/>{s.score} / {s.gameSettings?.goldTarget??25} قطعة ذهبية</div>
     </>}
     {s.gameId==="luck-island"&&<>
-      <div className="qlive-island-board">{Array.from({length:Number(s.gameSettings.finishTile??24)},(_,i)=><div key={i} className={"qlive-island-cell "+(s.step===i+1?"current ":"")+(s.step>i+1?"passed":"")}>{s.step===i+1?<UserRound size={15}/>:i===Number(s.gameSettings.finishTile??24)-1?<Crown size={15}/>:i%6===5?<Gem size={14}/>:i+1}</div>)}</div>
+      <div className="qlive-island-board">{Array.from({length:Number(s.gameSettings?.finishTile??24)},(_,i)=><div key={i} className={"qlive-island-cell "+(s.step===i+1?"current ":"")+(s.step>i+1?"passed":"")}>{s.step===i+1?<UserRound size={15}/>:i===Number(s.gameSettings?.finishTile??24)-1?<Crown size={15}/>:i%6===5?<Gem size={14}/>:i+1}</div>)}</div>
       <div className="qlive-goal-label"><Dices size={14}/>{s.value?" آخر رمية: "+s.value:" ارمِ النرد للبدء"}</div>
     </>}
     {s.gameId==="formula-one"&&<>
       <div className="qlive-circuit-heading"><Zap size={13}/> سباق الجائزة الكبرى <b>اللفة 1 / 1</b></div>
-      {[{name:"سيارتك",value:s.step/Number(s.gameSettings.finishDistance??100)*100,color:"#ff716c"},{name:"سيارة الإيقاع",value:Math.min(100,Math.max(0,(now-s.startedAt)/600)),color:"#71b2ff"}].map(c=><div className="qlive-circuit-row" key={c.name}><div className="qlive-circuit-label"><span style={{color:c.color}}>{c.name}</span><b>{Math.round(c.value)}%</b></div><div className="qlive-circuit-lane"><i/><b/><div className="qlive-track-racer" style={{left:"calc("+c.value+"% - "+(c.value*.57)+"px)"}}><Racer color={c.color}/></div></div></div>)}
+      {[{name:"سيارتك",value:s.step/Number(s.gameSettings?.finishDistance??100)*100,color:"#ff716c"},{name:"سيارة الإيقاع",value:Math.min(100,Math.max(0,(now-s.startedAt)/600)),color:"#71b2ff"}].map(c=><div className="qlive-circuit-row" key={c.name}><div className="qlive-circuit-label"><span style={{color:c.color}}>{c.name}</span><b>{Math.round(c.value)}%</b></div><div className="qlive-circuit-lane"><i/><b/><div className="qlive-track-racer" style={{left:"calc("+c.value+"% - "+(c.value*.57)+"px)"}}><Racer color={c.color}/></div></div></div>)}
     </>}
     {s.gameId==="matching"&&<div className="qlive-memory-grid">{s.board.map((n,i)=>{const face=s.selected.includes(i)||s.matched.includes(i);const Icon=SYMBOLS[n];return <button type="button" key={i} aria-label={"اقلب البطاقة "+(i+1)} className={"qlive-memory-card "+(face?"flipped ":"")+(s.matched.includes(i)?"matched":"")} disabled={disabled||s.matched.includes(i)} onClick={()=>act("pick",i)}>{face?<Icon size={25}/>:<span>{i+1}</span>}</button>;})}</div>}
     {s.gameId==="abyss"&&<>
       <div className="qlive-bridge-view">{Array.from({length:5},(_,i)=><div key={i} className={"qlive-bridge-step "+(s.step===i?"next":"")}><i className={i<s.step&&s.board[i]===0?"safe":""}/><i className={i<s.step&&s.board[i]===1?"safe":""}/><small>{i+1}</small></div>)}</div><strong className="qlive-arena-caption">عبور المنصة {Math.min(s.step+1,s.board.length)} من {s.board.length}</strong>
     </>}
     {s.gameId==="pearl-dive"&&<>
-      <div className="qlive-dive-info"><Shell size={39}/><strong>{s.step}<small> لؤلؤة معك</small></strong></div><div className="qlive-goal-meter ocean"><span style={{width:Math.max(0,Math.min(100,s.value/Number(s.gameSettings.oxygen??100)*100))+"%"}}/></div><div className="qlive-goal-label"><Waves size={14}/> الأكسجين {s.value} · تم إيداع {s.score} / {s.gameSettings.pearlTarget??12}</div><div className="qlive-bubbles"><i/><i/><i/><i/><i/></div>
+      <div className="qlive-dive-info"><Shell size={39}/><strong>{s.step}<small> لؤلؤة معك</small></strong></div><div className="qlive-goal-meter ocean"><span style={{width:Math.max(0,Math.min(100,s.value/Number(s.gameSettings?.oxygen??100)*100))+"%"}}/></div><div className="qlive-goal-label"><Waves size={14}/> الأكسجين {s.value} · تم إيداع {s.score} / {s.gameSettings?.pearlTarget??12}</div><div className="qlive-bubbles"><i/><i/><i/><i/><i/></div>
     </>}
     {s.gameId==="lucky-number"&&<>
-      <div className="qlive-reels" key={s.turn}>{s.board.map((n,i)=><span key={i}>{n}</span>)}</div><div className="qlive-goal-label"><Sparkles size={14}/>{s.score} / {s.gameSettings.targetScore??20} نقطة</div>
+      <div className="qlive-reels" key={s.turn}>{s.board.map((n,i)=><span key={i}>{n}</span>)}</div><div className="qlive-goal-label"><Sparkles size={14}/>{s.score} / {s.gameSettings?.targetScore??20} نقطة</div>
     </>}
     {s.gameId==="xo"&&<div className="qlive-xo-board">{s.board.map((n,i)=><button type="button" key={i} className={"qlive-xo-cell xo-"+n} disabled={disabled||!!n} onClick={()=>act("pick",i)} aria-label={"اختر المربع "+(i+1)}>{n===1?"×":n===2?"○":<small>{i+1}</small>}</button>)}</div>}
     {s.gameId==="cups"&&<>
