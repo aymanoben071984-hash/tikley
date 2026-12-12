@@ -59,3 +59,19 @@ test("game studio and arena declare Arabic RTL layout and Arabic chat aliases", 
   }
   assert.match(engine, /\[٠-٩\]/);
 });
+
+test("Barn War keeps the documented limits, team rules, golden chicken and LIVE gift cooldowns", () => {
+  const engine = readFileSync("src/lib/barnWarEngine.ts", "utf8");
+  const catalog = readFileSync("src/lib/interactiveGamesCatalog.ts", "utf8");
+  const studio = readFileSync("src/components/InteractiveGamesStudio.tsx", "utf8");
+  assert.match(catalog, /id:"barn-war", title:"حرب الحظائر"/);
+  assert.match(engine, /maxPlayers: 200/);
+  assert.match(engine, /durationMinutes: 2 \| 3 \| 4 \| 5/);
+  assert.match(engine, /golden: true/);
+  assert.match(engine, /\? 5 : 1/);
+  assert.match(engine, /cooldownUntil = now \+ 3_000/);
+  assert.match(engine, /lastGiftAt\[teamKey\]/);
+  assert.match(studio, /value=\{barnWarTeamCount\}/);
+  assert.match(studio, /barnWarGiftsEnabled/);
+  assert.match(studio, /barn-war\.svg/);
+});
