@@ -29,18 +29,18 @@ test("every imported Q Live asset exists and matches its recorded SHA-256", () =
   }
 });
 
-test("all twelve Tikley games map to original artwork, GIF and MP4 motion previews", () => {
+test("all thirteen Tikley games map to artwork, GIF and MP4 motion previews", () => {
   const studio = readFileSync("src/components/InteractiveGamesStudio.tsx", "utf8");
-  const ids = ["tug-of-war","luck-island","formula-one","matching","abyss","pearl-dive","dragon-treasure","lucky-number","xo","cups","wall","cup-maze"];
+  const ids = ["tug-of-war","luck-island","formula-one","matching","abyss","pearl-dive","dragon-treasure","lucky-number","xo","cups","wall","cup-maze","barn-war"];
   for (const id of ids) assert.ok(studio.includes(`"${id}"`) || studio.includes(`${id}:`), id + " mapping");
   assert.match(studio, /\/q-live\/media\/artwork\//);
   assert.match(studio, /\/q-live\/media\/motion\//);
 });
 
-test("all twelve interactive games have Arabic titles, descriptions and step-by-step rules", () => {
+test("all thirteen interactive games have Arabic titles, descriptions and step-by-step rules", () => {
   const catalog = readFileSync("src/lib/interactiveGamesCatalog.ts", "utf8");
   const entries = [...catalog.matchAll(/\{ id:"([^"]+)", title:"([^"]+)",[\s\S]*?rules:\[([\s\S]*?)\], command:/g)];
-  assert.equal(entries.length, 12);
+  assert.equal(entries.length, 13);
   for (const [, id, title, rules] of entries) {
     assert.match(title, /[\u0600-\u06FF]/, id + " Arabic title");
     assert.match(rules, /[\u0600-\u06FF]/, id + " Arabic instructions");
