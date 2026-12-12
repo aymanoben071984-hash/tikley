@@ -56,9 +56,9 @@ export function moveInteractiveGame(input:InteractiveRoundState,action:string,ce
 }
 export function actionForLiveEvent(state:InteractiveRoundState,event:{id:number;eventType:string;username:string;message:string|null;coins:number;likes:number}):{action:string;cell?:number}|null {
   let text=(event.message??"").trim().toLowerCase().replace(/^!/,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d).toString());
-  const arabicPick=text.match(/^(?:(?:اختر|اختار)\s*)?(?:بطاقة|كأس|مربع|خانة)?\s*(?:رقم\s*)?(\d{1,2})$/);
+  const arabicPick=text.match(/^(?:(?:اختر|اختار)\s*)?(?:بطاقة|كأس(?:اً)?|كلمة|الكلمات|مربع|خانة)?\s*(?:رقم\s*)?(\d{1,2})$/);
   if(arabicPick) text="pick "+arabicPick[1];
-  const arabicAliases:Record<string,string>={"أزرق":"blue","ازرق":"blue","الأزرق":"blue","أحمر":"red","احمر":"red","الأحمر":"red","ارم النرد":"roll","ارمِ النرد":"roll","عزز السرعة":"boost","تعزيز السرعة":"boost","يسار":"left","اليسار":"left","يمين":"right","اليمين":"right","غوص":"dive","اصعد":"surface","الصعود":"surface","اجمع الذهب":"collect","جمع الذهب":"collect","دوّر":"spin","دور":"spin","أعلى":"up","الأعلى":"up","اعلى":"up","اسفل":"down","أسفل":"down","الأسفل":"down"};
+  const arabicAliases:Record<string,string>={"أزرق":"blue","ازرق":"blue","الأزرق":"blue","أحمر":"red","احمر":"red","الأحمر":"red","ارم النرد":"roll","ارمِ النرد":"roll","عزز السرعة":"boost","عزّز السرعة":"boost","تعزيز السرعة":"boost","يسار":"left","اليسار":"left","يمين":"right","اليمين":"right","غوص":"dive","اصعد":"surface","الصعود":"surface","اجمع الذهب":"collect","جمع الذهب":"collect","دوّر":"spin","دور":"spin","أعلى":"up","الأعلى":"up","اعلى":"up","اسفل":"down","أسفل":"down","الأسفل":"down"};
   const alias=Object.entries(arabicAliases).find(([phrase])=>text===phrase||text.startsWith(phrase+" "));
   if(alias) text=alias[1]+text.slice(alias[0].length);
   const commands:Record<string,string[]>={"tug-of-war":["blue","red"],"luck-island":["roll"],"formula-one":["boost"],"matching":["pick"],"abyss":["left","right"],"pearl-dive":["dive","surface"],"dragon-treasure":["collect"],"lucky-number":["spin"],"xo":["pick"],"cups":["pick"],"wall":["pick"],"cup-maze":["up","down","left","right"]};
