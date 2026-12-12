@@ -27,7 +27,8 @@ copy_matches() {
 # Game art only. The four third-party reference avatars and screenshots are
 # deliberately excluded because the source documentation does not grant
 # redistribution rights for them.
-copy_matches '*/q-live-media/WEBP/games/*.webp' "$DEST/artwork" 12
+copy_matches '*/q-live-media/WEBP/games/*.webp' "$DEST/artwork" 11
+copy_matches '*/q-live-media/WEBP/dragon-hero.webp' "$DEST/artwork" 1
 copy_matches '*/q-live-media/JPEG/games/*.jpg' "$DEST/covers/jpeg" 12
 copy_matches '*/q-live-media/PNG/games/*.png' "$DEST/covers/png" 12
 copy_matches '*/q-live-media/GIF/motion/*.gif' "$DEST/motion" 12
