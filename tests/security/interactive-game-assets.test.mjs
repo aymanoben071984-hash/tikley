@@ -19,7 +19,7 @@ test("Q Live original media manifest contains all 61 licensed game assets", () =
 
 test("every imported Q Live asset exists and matches its recorded SHA-256", () => {
   for (const item of manifest.assets) {
-    const relative = item.path.replace(/^\/public\//, "");
+    const relative = item.path.replace(/^\//, "");
     const file = resolve(relative);
     assert.ok(file.startsWith(resolve("public/q-live/media") + "/"), item.path);
     assert.ok(existsSync(file), item.path);
